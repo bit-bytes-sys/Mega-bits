@@ -4,6 +4,7 @@ Calculates rule-based energy efficiency score, classification, and component bre
 All numeric parameters are defined as constants with ASSUMPTION comments.
 """
 
+import math
 from typing import Any, Dict, List, Optional
 
 # Random seed for reproducibility (Rule 5)
@@ -105,6 +106,8 @@ def calculate_energy_intensity(
     except (ValueError, TypeError):
         return None
 
+    if math.isnan(elec) or math.isnan(gas) or math.isnan(area):
+        return None
     if area <= 0:
         return None
 
@@ -163,10 +166,12 @@ def calculate_renewable(
     except (ValueError, TypeError):
         return None
 
-    if kwp <= 0:
-        return RENEWABLE_ZERO_SCORE
+    if math.isnan(kwp) or math.isnan(area):
+        return None
     if area <= 0:
         return None
+    if kwp <= 0:
+        return RENEWABLE_ZERO_SCORE
 
     benchmark_area = area / RENEWABLE_AREA_DIVISOR
     score = (kwp / benchmark_area) * 100.0
@@ -228,12 +233,31 @@ def score_property(row: Any) -> ScoreResult:
         if val is None:
             return None
         # Handle nan or missing indicators
-        if isinstance(val, float) and val != val:  # NaN check
-            return None
+        if isinstance(val, (float, int)):
+            if math.isnan(val):
+                return None
         # Note: 'none' is a valid category in schema.md (insulation, smart_controls)
         if isinstance(val, str) and val.strip().lower() in ("", "nan", "unavailable", "null"):
             return None
         return val
+
+    def _to_float(val: Any) -> Optional[float]:
+        if val is None:
+            return None
+        if isinstance(val, (int, float)):
+            if math.isnan(val) or math.isinf(val):
+                return None
+            return float(val)
+        if isinstance(val, str):
+            s = val.strip()
+            if s.lower() in ("", "nan", "unavailable", "null"):
+                return None
+            try:
+                f = float(s)
+                return None if (math.isnan(f) or math.isinf(f)) else f
+            except (ValueError, TypeError):
+                return None
+        return None
 
     warnings: List[str] = []
 
@@ -243,11 +267,10 @@ def score_property(row: Any) -> ScoreResult:
         warnings.append("Energy rating is missing or invalid; component unavailable.")
 
     # 2. Energy Intensity
-    ei_subscore = calculate_energy_intensity(
-        _get("annual_electricity_kwh"),
-        _get("annual_gas_kwh"),
-        _get("floor_area_m2"),
-    )
+    elec = _to_float(_get("annual_electricity_kwh"))
+    gas = _to_float(_get("annual_gas_kwh"))
+    area = _to_float(_get("floor_area_m2"))
+    ei_subscore = calculate_energy_intensity(elec, gas, area)
     if ei_subscore is None:
         warnings.append("Annual energy values or floor area missing; energy intensity unavailable.")
 
@@ -267,7 +290,8 @@ def score_property(row: Any) -> ScoreResult:
         warnings.append("Glazing type missing or invalid; glazing component unavailable.")
 
     # 6. Renewable
-    ren_subscore = calculate_renewable(_get("solar_kwp"), _get("floor_area_m2"))
+    solar = _to_float(_get("solar_kwp"))
+    ren_subscore = calculate_renewable(solar, area)
     if ren_subscore is None:
         warnings.append("Solar kWp or floor area missing; renewable component unavailable.")
 
@@ -339,7 +363,7 @@ def score_property(row: Any) -> ScoreResult:
     all_available = all(c["subscore"] is not None for c in components)
     if all_available:
         weighted_sum = sum(c["contribution"] for c in components)
-        score = int(round(weighted_sum))
+        score = int(math.floor(weighted_sum + 0.5))
         score = max(0, min(100, score))
         classification = classify_score(score)
     else:
@@ -351,7 +375,6 @@ def score_property(row: Any) -> ScoreResult:
         "property_id": _get("property_id"),
         "score": score,
         "classification": classification,
-        "class": classification,  # Alias for convenience
         "components": components,
         "warnings": warnings,
     }

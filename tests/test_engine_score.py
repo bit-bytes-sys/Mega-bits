@@ -181,7 +181,14 @@ def test_example_home_lands_in_poor_class():
     result = score_property(example_home)
     assert result["score"] == 32
     assert result["classification"] == "Poor"
-    assert result["class"] == "Poor"
+    assert "class" not in result
+    assert set(result.keys()) == {
+        "property_id",
+        "score",
+        "classification",
+        "components",
+        "warnings",
+    }
     assert len(result["components"]) == 7
 
 
@@ -204,7 +211,151 @@ def test_missing_data_handled_with_warning():
     result = score_property(missing_home)
     assert result["score"] is None
     assert result["classification"] == "unavailable"
+    assert "class" not in result
     assert len(result["warnings"]) > 0
+
+
+def test_missing_data_never_treated_as_zero():
+    """Missing data must never be treated as zero (Rule 4).
+
+    Tests:
+    (a) annual_gas_kwh is an empty string
+    (b) annual_gas_kwh is None
+    (c) annual_electricity_kwh is NaN
+    (d) floor_area_m2 is missing or 0
+    """
+    base_home = {
+        "property_id": "PROP_TEST_MISSING",
+        "floor_area_m2": 100,
+        "annual_electricity_kwh": 5000,
+        "annual_gas_kwh": 23000,
+        "energy_rating": "E",
+        "loft_insulation": "none",
+        "wall_insulation": "none",
+        "heating_type": "gas_boiler_old",
+        "glazing": "single",
+        "solar_kwp": 0,
+        "smart_controls": "none",
+    }
+
+    # (a) annual_gas_kwh is an empty string
+    home_a = dict(base_home, annual_gas_kwh="")
+    res_a = score_property(home_a)
+    assert res_a["score"] is None
+    assert res_a["classification"] == "unavailable"
+    assert any("energy" in w.lower() or "gas" in w.lower() for w in res_a["warnings"])
+
+    # (b) annual_gas_kwh is None
+    home_b = dict(base_home, annual_gas_kwh=None)
+    res_b = score_property(home_b)
+    assert res_b["score"] is None
+    assert res_b["classification"] == "unavailable"
+    assert any("energy" in w.lower() or "gas" in w.lower() for w in res_b["warnings"])
+
+    # (c) annual_electricity_kwh is NaN (float and string NaN)
+    home_c_float = dict(base_home, annual_electricity_kwh=float("nan"))
+    res_c_float = score_property(home_c_float)
+    assert res_c_float["score"] is None
+    assert res_c_float["classification"] == "unavailable"
+    assert any("energy" in w.lower() or "electricity" in w.lower() for w in res_c_float["warnings"])
+
+    home_c_str = dict(base_home, annual_electricity_kwh="NaN")
+    res_c_str = score_property(home_c_str)
+    assert res_c_str["score"] is None
+    assert res_c_str["classification"] == "unavailable"
+    assert any("energy" in w.lower() or "electricity" in w.lower() for w in res_c_str["warnings"])
+
+    # (d) floor_area_m2 is missing (key omitted or None) or 0 (int 0 or string "0")
+    home_d_omitted = dict(base_home)
+    del home_d_omitted["floor_area_m2"]
+    res_d_omitted = score_property(home_d_omitted)
+    assert res_d_omitted["score"] is None
+    assert res_d_omitted["classification"] == "unavailable"
+    assert any("floor area" in w.lower() for w in res_d_omitted["warnings"])
+
+    home_d_none = dict(base_home, floor_area_m2=None)
+    res_d_none = score_property(home_d_none)
+    assert res_d_none["score"] is None
+    assert res_d_none["classification"] == "unavailable"
+    assert any("floor area" in w.lower() for w in res_d_none["warnings"])
+
+    home_d_zero = dict(base_home, floor_area_m2=0)
+    res_d_zero = score_property(home_d_zero)
+    assert res_d_zero["score"] is None
+    assert res_d_zero["classification"] == "unavailable"
+    assert any("floor area" in w.lower() for w in res_d_zero["warnings"])
+
+    home_d_zero_str = dict(base_home, floor_area_m2="0")
+    res_d_zero_str = score_property(home_d_zero_str)
+    assert res_d_zero_str["score"] is None
+    assert res_d_zero_str["classification"] == "unavailable"
+    assert any("floor area" in w.lower() for w in res_d_zero_str["warnings"])
+
+
+def test_numeric_strings_converted_from_csv():
+    """Numeric values arriving as strings from CSV are converted to numbers."""
+    string_home = {
+        "property_id": "PROP_STR_01",
+        "floor_area_m2": "100",
+        "annual_electricity_kwh": "5000",
+        "annual_gas_kwh": "23000.5",
+        "energy_rating": "E",
+        "loft_insulation": "none",
+        "wall_insulation": "none",
+        "heating_type": "gas_boiler_old",
+        "glazing": "single",
+        "solar_kwp": "0",
+        "smart_controls": "none",
+    }
+    result = score_property(string_home)
+    assert result["score"] is not None
+    assert result["classification"] == "Poor"
+    assert result["score"] == 32
+
+
+def test_rounding_half_up_consistency():
+    """A weighted sum of exactly 49.5 or 50.5 must round half up (floor(x + 0.5))."""
+    assert math.floor(49.5 + 0.5) == 50
+    assert math.floor(50.5 + 0.5) == 51
+
+    # Property with weighted sum exactly 49.5:
+    home_49_5 = {
+        "property_id": "PROP_49_5",
+        "energy_rating": "E",
+        "floor_area_m2": 100.0,
+        "annual_electricity_kwh": 5400.0,
+        "annual_gas_kwh": 10000.0,
+        "loft_insulation": "none",
+        "wall_insulation": "none",
+        "heating_type": "electric",
+        "glazing": "triple",
+        "solar_kwp": 0.0,
+        "smart_controls": "thermostat",
+    }
+    res_49_5 = score_property(home_49_5)
+    sum_49_5 = sum(c["contribution"] for c in res_49_5["components"])
+    assert math.isclose(sum_49_5, 49.5, rel_tol=1e-9)
+    assert res_49_5["score"] == 50
+
+    # Property with weighted sum exactly 50.5 (matches PROP_10002 from properties.csv):
+    home_50_5 = {
+        "property_id": "PROP_50_5",
+        "energy_rating": "E",
+        "floor_area_m2": 104.5,
+        "annual_electricity_kwh": 3205.7,
+        "annual_gas_kwh": 10948.8,
+        "loft_insulation": "none",
+        "wall_insulation": "none",
+        "heating_type": "electric",
+        "glazing": "triple",
+        "solar_kwp": 0.0,
+        "smart_controls": "thermostat",
+    }
+    res_50_5 = score_property(home_50_5)
+    sum_50_5 = sum(c["contribution"] for c in res_50_5["components"])
+    assert math.isclose(sum_50_5, 50.5, rel_tol=1e-9)
+    # Python round(50.5) gives 50, but half-up floor(50.5 + 0.5) gives 51
+    assert res_50_5["score"] == 51
 
 
 class TestEngineScore(unittest.TestCase):
@@ -225,6 +376,15 @@ class TestEngineScore(unittest.TestCase):
     def test_missing_data_handled_with_warning(self):
         test_missing_data_handled_with_warning()
 
+    def test_missing_data_never_treated_as_zero(self):
+        test_missing_data_never_treated_as_zero()
+
+    def test_numeric_strings_converted_from_csv(self):
+        test_numeric_strings_converted_from_csv()
+
+    def test_rounding_half_up_consistency(self):
+        test_rounding_half_up_consistency()
+
 
 if __name__ == "__main__":
     example_home = {
@@ -244,3 +404,4 @@ if __name__ == "__main__":
     print("Full scoring result for example home:")
     print(json.dumps(dict(result), indent=2))
     unittest.main()
+
