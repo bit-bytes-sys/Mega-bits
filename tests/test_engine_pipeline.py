@@ -103,6 +103,66 @@ def test_large_house_low_energy_per_m2_not_flagged():
     assert result["flags"] == []
 
 
+def test_value_low_less_than_high_when_different():
+    """Verify that value.low < value.high when the uplift file has different low and high percentages."""
+    import tempfile
+
+    csv_content = (
+        "rating_bands_improved,uplift_low_pct,uplift_high_pct,source_url\n"
+        "0,0.0,0.0,https://example.com\n"
+        "1,2.5,5.5,https://example.com\n"
+        "2,6.0,10.0,https://example.com\n"
+        "3,12.0,18.0,https://example.com\n"
+    )
+    with tempfile.NamedTemporaryFile(mode="w", suffix=".csv", delete=False) as f:
+        f.write(csv_content)
+        tmp_csv_path = Path(f.name)
+
+    try:
+        home = {
+            "property_id": "PROP_TEST_UPLIFT",
+            "floor_area_m2": 100.0,
+            "annual_electricity_kwh": 3500.0,
+            "annual_gas_kwh": 14000.0,
+            "energy_rating": "E",
+            "heating_type": "gas_boiler_old",
+            "loft_insulation": "none",
+            "wall_insulation": "none",
+            "glazing": "single",
+            "smart_controls": "none",
+            "roof_suitable_for_solar": "yes",
+            "solar_kwp": 0.0,
+            "current_value_estimate": 100000.0,
+        }
+
+        result = analyse_property(home, uplift_path=tmp_csv_path)
+
+        assert result["value"] is not None
+        low = result["value"]["low"]
+        high = result["value"]["high"]
+        assert low < high
+        # With all retrofits feasible, this home gets band jump 3 (low 12.0%, high 18.0%)
+        # 100000 * 1.12 = 112000.0, 100000 * 1.18 = 118000.0
+        assert low == 112000.0
+        assert high == 118000.0
+
+        # Also test with selected_retrofits to achieve a 1-band improvement (e.g. 10% to 25%)
+        result_band1 = analyse_property(
+            home,
+            selected_retrofits=["Loft insulation", "Double glazing"],
+            uplift_path=tmp_csv_path,
+        )
+        assert result_band1["value"] is not None
+        low1 = result_band1["value"]["low"]
+        high1 = result_band1["value"]["high"]
+        assert low1 < high1
+        assert low1 == 102500.0
+        assert high1 == 105500.0
+    finally:
+        if tmp_csv_path.exists():
+            tmp_csv_path.unlink()
+
+
 class TestEnginePipeline(unittest.TestCase):
     """Unittest runner wrapper."""
 
@@ -115,6 +175,10 @@ class TestEnginePipeline(unittest.TestCase):
     def test_large_house_low_energy_per_m2_not_flagged(self):
         test_large_house_low_energy_per_m2_not_flagged()
 
+    def test_value_low_less_than_high_when_different(self):
+        test_value_low_less_than_high_when_different()
+
 
 if __name__ == "__main__":
     unittest.main()
+
