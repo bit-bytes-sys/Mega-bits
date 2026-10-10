@@ -90,6 +90,7 @@ Each rule implemented in `data/generate_data.py`, `data/make_monthly.py`, and `d
 
 ## 4. Known Limits
 
+- Validation R2 is 0.9763 for gas and 0.9816 for electricity. This is high because all labels are generated from our own rules with limited noise, and energy_rating is itself derived from the same hidden efficiency index. The result shows the model recovered our generator's logic. It is not evidence of real-world accuracy. Planned improvement: add more noise and check against real data.
 - **Rule-Derived Labels**: All labels, classifications, and energy ratings originate from programmatic rule heuristics rather than empirical physical meter telemetry or certified on-site RdSAP surveys.
 - **Estimated Figures**: All energy savings, consumption figures, and valuations are estimates, not guarantees.
 - **Uniform Regional Pricing**: Regional price per m² does not account for micro-location differences (e.g., individual postcodes or transport links).
