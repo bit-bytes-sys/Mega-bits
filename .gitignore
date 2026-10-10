@@ -1,3 +1,6 @@
 .venv/
 *.pyc
 __pycahce__/
+outputs/analysis.jsonl
+outputs/ranking.csv
+outputs/
