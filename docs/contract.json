@@ -1,0 +1,67 @@
+{
+  "property_id": "PROP_10042",
+  "score": 58.5,
+  "classification": "Moderate Efficiency",
+  "components": [
+    {
+      "name": "Fabric Insulation",
+      "weight": 0.35,
+      "subscore": 45.0,
+      "contribution": 15.75
+    },
+    {
+      "name": "Heating System",
+      "weight": 0.35,
+      "subscore": 60.0,
+      "contribution": 21.0
+    },
+    {
+      "name": "Renewables & Controls",
+      "weight": 0.30,
+      "subscore": 72.5,
+      "contribution": 21.75
+    }
+  ],
+  "flags": [
+    "High Gas Consumption",
+    "Sub-optimal Glazing"
+  ],
+  "improvement_potential_pct": 34.5,
+  "retrofits": [
+    {
+      "name": "Air Source Heat Pump",
+      "suitability": "High",
+      "reason": "Replaces ageing gas boiler with an efficient heat pump; reduces gas usage while increasing electricity demand",
+      "elec_saving_kwh": -2500.0,
+      "gas_saving_kwh": 12000.0
+    },
+    {
+      "name": "Loft Insulation Top-up",
+      "suitability": "High",
+      "reason": "Existing loft insulation is partial; topping up to 300mm significantly reduces space heat loss",
+      "elec_saving_kwh": 0.0,
+      "gas_saving_kwh": 1800.0
+    },
+    {
+      "name": "Solar PV (4 kWp)",
+      "suitability": "Medium",
+      "reason": "Unshaded south-facing roof allows installation of 4 kWp rooftop solar PV system",
+      "elec_saving_kwh": 2800.0,
+      "gas_saving_kwh": 0.0
+    }
+  ],
+  "package": {
+    "elec_saving_kwh": 300.0,
+    "gas_saving_kwh": 13800.0,
+    "carbon_saving_kg": 2680.0
+  },
+  "value": {
+    "low": 7500.0,
+    "high": 14000.0,
+    "label": "Estimated Property Value Uplift"
+  },
+  "warnings": [
+    "Consumption records contain 9 months of available data; annual metrics are extrapolated.",
+    "All savings and value figures are estimates, not guarantees."
+  ]
+}
