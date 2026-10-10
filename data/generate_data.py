@@ -3,6 +3,14 @@ import os
 import random
 from collections import defaultdict
 
+import sys
+
+# Ensure project root is in sys.path
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from data.annualise import annualise
+from data.make_monthly import make_monthly_from_truth
+
 # Fixed random seed for reproducibility
 RANDOM_SEED = 42  # docs/RULES.md rule 5
 
@@ -158,7 +166,6 @@ def rule_6_calculate_current_value(region, property_type, floor_area_m2, energy_
 
 def rule_7_assign_customer_ids(num_properties=1500):
     # Rule 7: about 20% of customers own 2 homes, rest own 1
-    # For N homes: 0.2*C * 2 + 0.8*C * 1 = 1.2*C = N -> C = N / 1.2
     total_customers = int(round(num_properties / 1.2))  # ASSUMPTION: exact 20% dual-ownership ratio
     dual_owner_count = int(round(total_customers * 0.20))
     single_owner_count = total_customers - dual_owner_count
@@ -173,7 +180,6 @@ def rule_7_assign_customer_ids(num_properties=1500):
         cid = f"CUST_{10000 + c}"
         cust_pool.append(cid)
 
-    # Balance pool if rounding differs from num_properties
     while len(cust_pool) < num_properties:
         cust_pool.append(f"CUST_{20000 + len(cust_pool)}")
     cust_pool = cust_pool[:num_properties]
@@ -184,15 +190,15 @@ def rule_7_assign_customer_ids(num_properties=1500):
 
 def rule_8_inject_missing_values(records, missing_prob=0.03):
     # Rule 8: about 3% missing in non-critical columns; never turn missing into zero
-    non_critical_cols = ["loft_insulation", "wall_insulation", "smart_controls", "months_available"]
+    non_critical_cols = ["loft_insulation", "wall_insulation", "smart_controls"]
     for row in records:
         for col in non_critical_cols:
             if random.random() < missing_prob:  # ASSUMPTION: 3% survey missingness rate
                 row[col] = None  # None translates to empty string in CSV, never 0
 
 
-def generate_properties(num_records=1500):
-    # Generate 1500 synthetic properties adhering to all rules
+def generate_properties_base(num_records=1500):
+    # Generates baseline properties with true annual numbers
     random.seed(RANDOM_SEED)
 
     property_types = ["detached", "semi", "terraced", "flat"]
@@ -211,7 +217,6 @@ def generate_properties(num_records=1500):
         age = random.choice(age_bands)
         region = random.choice(regions)
 
-        # Correlated fabric and heating based on property age band
         if age == "post2002":
             heating = random.choices(["gas_boiler_modern", "heat_pump", "electric"], [0.55, 0.35, 0.10])[0]  # ASSUMPTION
             loft = random.choices(["good", "partial"], [0.85, 0.15])[0]  # ASSUMPTION
@@ -248,11 +253,9 @@ def generate_properties(num_records=1500):
         eff_index = rule_2_calculate_efficiency_index(loft, wall, glazing, heating, age)
         energy_rating = rule_3_determine_energy_rating(eff_index)
 
-        gas_kwh = rule_4_calculate_annual_gas(floor_area, eff_index, heating)
-        elec_kwh = rule_5_calculate_annual_electricity(bedrooms, heating, solar_kwp, eff_index)
+        true_gas = rule_4_calculate_annual_gas(floor_area, eff_index, heating)
+        true_elec = rule_5_calculate_annual_electricity(bedrooms, heating, solar_kwp, eff_index)
         value_est = rule_6_calculate_current_value(region, prop_type, floor_area, energy_rating)
-
-        months_avail = random.randint(1, 12)  # ASSUMPTION
 
         records.append({
             "property_id": prop_id,
@@ -271,14 +274,64 @@ def generate_properties(num_records=1500):
             "solar_kwp": solar_kwp,
             "smart_controls": smart_controls,
             "current_value_estimate": value_est,
-            "annual_electricity_kwh": elec_kwh,
-            "annual_gas_kwh": gas_kwh,
-            "months_available": months_avail,
+            "true_electricity_kwh": true_elec,
+            "true_gas_kwh": true_gas,
+            "annual_electricity_kwh": None,
+            "annual_gas_kwh": None,
+            "months_available": None,
         })
 
-    # Rule 8: deliberate missing values injection
+    # Rule 8: deliberate survey missing values injection
     rule_8_inject_missing_values(records)
     return records
+
+
+def save_truth_annual(records, output_path="data/processed/_truth_annual.csv"):
+    # Step 1: save ground-truth annual consumption (unavailable at prediction time)
+    os.makedirs(os.path.dirname(output_path), exist_ok=True)
+    fieldnames = ["property_id", "electricity_kwh", "gas_kwh"]
+    with open(output_path, "w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=fieldnames)
+        writer.writeheader()
+        for r in records:
+            writer.writerow({
+                "property_id": r["property_id"],
+                "electricity_kwh": r["true_electricity_kwh"],
+                "gas_kwh": r["true_gas_kwh"],
+            })
+
+
+def apply_annualised_readings(properties, energy_usage_path="data/processed/energy_usage.csv"):
+    # Step 4: rebuild properties annual numbers from annualise()
+    usage_by_prop = defaultdict(lambda: {"elec": [], "gas": []})
+    with open(energy_usage_path, "r", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            pid = row["property_id"]
+            usage_by_prop[pid]["elec"].append(float(row["electricity_kwh"]))
+            usage_by_prop[pid]["gas"].append(float(row["gas_kwh"]))
+
+    none_count = 0
+    for p in properties:
+        pid = p["property_id"]
+        elec_months = usage_by_prop[pid]["elec"]
+        gas_months = usage_by_prop[pid]["gas"]
+        months_count = len(elec_months)
+
+        p["months_available"] = months_count
+
+        ann_elec = annualise(elec_months)
+        ann_gas = annualise(gas_months)
+
+        if ann_elec is None or ann_gas is None:
+            p["annual_electricity_kwh"] = None
+            p["annual_gas_kwh"] = None
+            none_count += 1
+        else:
+            p["annual_electricity_kwh"] = round(ann_elec, 1)
+            p["annual_gas_kwh"] = round(ann_gas, 1)
+
+    return none_count
 
 
 def generate_sales_history(properties_records):
@@ -290,7 +343,6 @@ def generate_sales_history(properties_records):
         current_rating = prop["energy_rating"]
 
         num_sales = random.randint(1, 3)  # ASSUMPTION: 1 to 3 historical transactions
-        # Sample ascending years between 2005 and 2024
         sale_years = sorted(random.sample(range(2005, 2025), num_sales))  # ASSUMPTION
 
         for yr in sale_years:
@@ -298,12 +350,10 @@ def generate_sales_history(properties_records):
             day = random.randint(1, 28)
             date_str = f"{yr:04d}-{month:02d}-{day:02d}"
 
-            # Gentle market trend (~3% annual discount going backwards from 2025)
             years_ago = 2025 - yr
-            trend_factor = (1.0 + 0.03) ** (-years_ago)  # SOURCE NEEDED: long-term UK nominal house price appreciation rate
+            trend_factor = (1.0 + 0.03) ** (-years_ago)  # SOURCE NEEDED: long-term UK price appreciation rate
             sale_price = round(current_val * trend_factor * random.uniform(0.95, 1.05), 2)  # ASSUMPTION
 
-            # Energy rating at time of sale: occasionally lower for older sales
             rating_at_sale = current_rating
             if years_ago > 8 and random.random() < 0.40:  # ASSUMPTION: historic EPC upgrade probability
                 epc_bands = ["A", "B", "C", "D", "E", "F", "G"]
@@ -348,8 +398,7 @@ def save_properties_csv(records, output_path="data/processed/properties.csv"):
         writer = csv.DictWriter(f, fieldnames=fieldnames, restval="")
         writer.writeheader()
         for row in records:
-            # None gets converted to empty string, never 0
-            clean_row = {k: ("" if v is None else v) for k, v in row.items()}
+            clean_row = {k: ("" if row.get(k) is None else row[k]) for k in fieldnames}
             writer.writerow(clean_row)
 
 
@@ -366,34 +415,48 @@ def print_summary_by_rating(records):
     data = defaultdict(lambda: {"gas": [], "elec": [], "val": []})
     for r in records:
         rating = r["energy_rating"]
-        data[rating]["gas"].append(r["annual_gas_kwh"])
-        data[rating]["elec"].append(r["annual_electricity_kwh"])
+        if r["annual_gas_kwh"] is not None:
+            data[rating]["gas"].append(r["annual_gas_kwh"])
+        if r["annual_electricity_kwh"] is not None:
+            data[rating]["elec"].append(r["annual_electricity_kwh"])
         data[rating]["val"].append(r["current_value_estimate"])
 
-    print("\nAverage Gas, Electricity and Value by Energy Rating:")
+    print("\nAverage Gas, Electricity and Value by Energy Rating (from annualized values):")
     print(f"{'Rating':<8} {'Count':<8} {'Avg Gas (kWh)':<16} {'Avg Elec (kWh)':<16} {'Avg Value (GBP)':<18}")
     print("-" * 68)
     for rating in ["A", "B", "C", "D", "E", "F", "G"]:
-        cnt = len(data[rating]["gas"])
+        cnt = len(data[rating]["val"])
+        gas_cnt = len(data[rating]["gas"])
+        elec_cnt = len(data[rating]["elec"])
         if cnt > 0:
-            avg_gas = sum(data[rating]["gas"]) / cnt
-            avg_elec = sum(data[rating]["elec"]) / cnt
+            avg_gas = sum(data[rating]["gas"]) / gas_cnt if gas_cnt else 0.0
+            avg_elec = sum(data[rating]["elec"]) / elec_cnt if elec_cnt else 0.0
             avg_val = sum(data[rating]["val"]) / cnt
             print(f"{rating:<8} {cnt:<8} {avg_gas:<16.1f} {avg_elec:<16.1f} £{avg_val:<17.2f}")
 
 
 def main():
-    print("Generating 1500 property records (seed=42)...")
-    properties = generate_properties(1500)
-    save_properties_csv(properties, "data/processed/properties.csv")
-    print("Saved data/processed/properties.csv")
+    print("1. Generating 1500 property profiles and true ground-truth annual values...")
+    properties = generate_properties_base(1500)
+    save_truth_annual(properties, "data/processed/_truth_annual.csv")
+    print("   Saved data/processed/_truth_annual.csv")
 
-    print("Generating sales history records...")
+    print("2. Generating monthly meter records (data/processed/energy_usage.csv)...")
+    make_monthly_from_truth("data/processed/_truth_annual.csv", "data/processed/energy_usage.csv", drop_rate=0.08)
+    print("   Saved data/processed/energy_usage.csv")
+
+    print("3. Annualising monthly values and rebuilding properties.csv...")
+    none_count = apply_annualised_readings(properties, "data/processed/energy_usage.csv")
+    save_properties_csv(properties, "data/processed/properties.csv")
+    print("   Saved data/processed/properties.csv")
+
+    print("4. Generating sales history...")
     sales = generate_sales_history(properties)
     save_sales_history_csv(sales, "data/processed/sales_history.csv")
-    print(f"Saved {len(sales)} sales records to data/processed/sales_history.csv")
+    print(f"   Saved {len(sales)} sales records to data/processed/sales_history.csv")
 
     print_summary_by_rating(properties)
+    print(f"\nHomes with fewer than 9 months (ended up with None in annual columns): {none_count}")
 
 
 if __name__ == "__main__":

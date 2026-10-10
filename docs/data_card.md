@@ -6,14 +6,14 @@ All savings, consumption figures, and valuation metrics in this dataset are esti
 
 ## 1. Purpose
 
-The purpose of this dataset is to provide a consistent, realistic synthetic benchmark of 1,500 UK residential properties alongside historical sales transactions. The dataset enables building, evaluating, and testing retrofit recommendation engines, energy consumption forecasting models, and EPC rating classification systems with physically plausible relationships between building fabric, heating systems, and energy consumption.
+The purpose of this dataset is to provide a consistent, realistic synthetic benchmark of 1,500 UK residential properties alongside historical meter readings and sales transactions. The dataset enables building, evaluating, and testing retrofit recommendation engines, energy consumption forecasting models, and EPC rating classification systems with physically plausible relationships between building fabric, heating systems, and energy consumption.
 
 ---
 
 ## 2. Tables
 
 ### `data/processed/properties.csv`
-Contains 1,500 unique residential property profiles.
+Contains 1,500 unique residential property profiles. Annual energy consumption columns are annualized from historical meter records using `annualise()` (requiring $\ge 9$ available months).
 
 | Column | Type | Description |
 | :--- | :--- | :--- |
@@ -33,12 +33,33 @@ Contains 1,500 unique residential property profiles.
 | `solar_kwp` | Float | Installed solar PV peak capacity (kWp; 0.0 if none) |
 | `smart_controls` | String | Level of smart heating controls (`none`, `thermostat`, `full`, or missing) |
 | `current_value_estimate` | Float | Estimated current property market valuation in GBP |
-| `annual_electricity_kwh` | Float | Estimated annual grid imported electricity in kWh |
-| `annual_gas_kwh` | Float | Estimated annual natural gas consumption in kWh |
-| `months_available` | Integer | Number of monthly meter records available (1 to 12, or missing) |
+| `annual_electricity_kwh` | Float | Annualised grid imported electricity in kWh (or `None` if < 9 months) |
+| `annual_gas_kwh` | Float | Annualised natural gas consumption in kWh (or `None` if < 9 months) |
+| `months_available` | Integer | Count of monthly meter readings available (1 to 12) |
+
+### `data/processed/energy_usage.csv`
+Monthly meter consumption readings per property across calendar months 1 to 12. Approximately 8% of rows are dropped at random so some homes have missing months.
+
+| Column | Type | Description |
+| :--- | :--- | :--- |
+| `property_id` | String | Reference to `properties.csv: property_id` |
+| `month` | Integer | Calendar month of consumption reading (`1` to `12`) |
+| `electricity_kwh` | Float | Electricity imported during the month (kWh) |
+| `gas_kwh` | Float | Natural gas consumed during the month (kWh) |
+
+### `data/processed/_truth_annual.csv`
+Ground-truth annualized energy consumption numbers before monthly splitting, seasonality, and missing-month drops.
+> [!IMPORTANT]
+> This table is **NOT allowed** to be used as features at prediction time because true annual consumption would not be available for prospective predictions.
+
+| Column | Type | Description |
+| :--- | :--- | :--- |
+| `property_id` | String | Unique property identifier |
+| `electricity_kwh` | Float | Ground-truth annual electricity consumption (kWh) |
+| `gas_kwh` | Float | Ground-truth annual natural gas consumption (kWh) |
 
 ### `data/processed/sales_history.csv`
-Contains 2,995 historical property transaction records (1 to 3 past sales per property).
+Contains 3,063 historical property transaction records (1 to 3 past sales per property).
 
 | Column | Type | Description |
 | :--- | :--- | :--- |
@@ -51,7 +72,7 @@ Contains 2,995 historical property transaction records (1 to 3 past sales per pr
 
 ## 3. Data Generation Rules & Reasons
 
-Each rule implemented in `data/generate_data.py` is accompanied by its one-line design rationale:
+Each rule implemented in `data/generate_data.py`, `data/make_monthly.py`, and `data/annualise.py` is accompanied by its one-line design rationale:
 
 1. **Floor Area Scaling**: Floor area centers around typical UK property archetype sizes (flat ~50 m², terraced ~80 m², semi ~95 m², detached ~140 m²; ASSUMPTION) with random spread so that larger dwelling archetypes reflect realistic physical dimensions.
 2. **Hidden Efficiency Index (0 to 100)**: A composite efficiency index is constructed from building fabric, heating type, and age band so that thermal loss and system efficiency are grounded in physical building characteristics.
@@ -60,8 +81,10 @@ Each rule implemented in `data/generate_data.py` is accompanied by its one-line 
 5. **Annual Electricity Consumption**: Grid electricity comprises base occupant demand by bedroom count, added heating demand for electric/heat pump systems, and deductions for self-consumed solar PV (~850 kWh/kWp/yr times 0.4 self-consumed; SOURCE NEEDED, ASSUMPTION) so that only net imported electricity is counted.
 6. **Current Value Estimation**: Valuations combine regional baseline price per m² (London ~£6,200/m², South ~£3,800/m², Midlands ~£2,700/m², North ~£2,200/m²; SOURCE NEEDED) by property type with an EPC band uplift factor (ASSUMPTION) and noise so that larger and more efficient homes command realistic market premiums.
 7. **Customer Portfolio Sharing**: Exactly 20% of customer accounts own two homes and 80% own one home so that multi-property landlord portfolios are represented in customer analytics.
-8. **Intentional Survey Missingness**: Approximately 3% of values are omitted in non-critical columns (`loft_insulation`, `wall_insulation`, `smart_controls`, `months_available`) without defaulting to zero so that real-world incomplete survey conditions are preserved safely.
-9. **Historical Sales Trend**: Past sales discount current valuations backwards at a gentle ~3% per annum historical market trend (SOURCE NEEDED) so that older transactions reflect long-term UK price growth.
+8. **Intentional Survey Missingness**: Approximately 3% of values are omitted in non-critical survey columns (`loft_insulation`, `wall_insulation`, `smart_controls`) without defaulting to zero so that real-world incomplete survey conditions are preserved safely.
+9. **Monthly Usage Seasonality & Dropped Months**: Gas follows a winter-high seasonal curve (December ~3x July; SOURCE NEEDED, ASSUMPTION) while electricity is flatter; 8% of monthly readings are randomly dropped (seed 42) to simulate incomplete meter records.
+10. **Annualisation with Missingness Guard**: `annualise()` scales present months to 12 months `(sum / count) * 12` if count $\ge 9$, returning `None` if count $< 9$ so that insufficient meter telemetry is flagged without converting missing data to zero.
+11. **Historical Sales Trend**: Past sales discount current valuations backwards at a gentle ~3% per annum historical market trend (SOURCE NEEDED) so that older transactions reflect long-term UK price growth.
 
 ---
 
@@ -77,7 +100,7 @@ Each rule implemented in `data/generate_data.py` is accompanied by its one-line 
 
 ## 5. How to Regenerate
 
-To regenerate both datasets deterministically using random seed `42`:
+To regenerate all datasets deterministically using random seed `42`:
 
 ```bash
 python data/generate_data.py
@@ -86,5 +109,5 @@ python data/generate_data.py
 To run the verification test suite:
 
 ```bash
-python -m unittest tests/test_data_properties.py tests/test_data_sales.py
+python -m unittest discover tests
 ```

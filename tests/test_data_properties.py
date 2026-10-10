@@ -99,17 +99,20 @@ class TestDataProperties(unittest.TestCase):
             value_est = float(row["current_value_estimate"])
             self.assertGreater(value_est, 0.0, f"Current value estimate must be > 0: {value_est}")
 
-            elec_kwh = float(row["annual_electricity_kwh"])
-            self.assertGreater(elec_kwh, 0.0, f"Electricity kWh must be > 0: {elec_kwh}")
+            months = int(row["months_available"])
+            self.assertTrue(1 <= months <= 12, f"Months available must be between 1 and 12: {months}")
 
-            gas_kwh = float(row["annual_gas_kwh"])
-            self.assertGreaterEqual(gas_kwh, 0.0, f"Gas kWh must be >= 0: {gas_kwh}")
-
-            if row["months_available"] != "":
-                months = int(row["months_available"])
-                self.assertTrue(1 <= months <= 12, f"Months available must be between 1 and 12: {months}")
-            else:
+            if months < 9:
+                # Homes with fewer than 9 months get None (empty string in CSV)
+                self.assertEqual(row["annual_electricity_kwh"], "", f"Home with {months} months must have None for annual_electricity_kwh")
+                self.assertEqual(row["annual_gas_kwh"], "", f"Home with {months} months must have None for annual_gas_kwh")
                 missing_count += 1
+            else:
+                elec_kwh = float(row["annual_electricity_kwh"])
+                self.assertGreater(elec_kwh, 0.0, f"Electricity kWh must be > 0: {elec_kwh}")
+
+                gas_kwh = float(row["annual_gas_kwh"])
+                self.assertGreaterEqual(gas_kwh, 0.0, f"Gas kWh must be >= 0: {gas_kwh}")
 
         self.assertGreater(missing_count, 0, "Expected missing values in non-critical columns per Rule 8.")
 
