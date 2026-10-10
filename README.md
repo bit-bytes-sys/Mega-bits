@@ -7,6 +7,32 @@ Home energy retrofit recommendation, valuation uplift, and consumption forecasti
 
 ---
 
+## Data and Models
+
+To regenerate all data artifacts, monthly meter readings, customer-partitioned splits, trained forecasting models, and verify the test suite from scratch, execute the following commands in order:
+
+```bash
+# 0. Activate virtual environment (if using one)
+source .venv/bin/activate
+
+# 1. Generate properties, ground-truth annual figures, monthly usage, and sales history
+python data/generate_data.py
+
+# 2. Make monthly energy usage from ground truth
+python data/make_monthly.py
+
+# 3. Create customer-partitioned train / validation / test splits
+python models/split.py
+
+# 4. Train LightGBM energy models and evaluate against the baseline
+python models/train_energy.py
+
+# 5. Run the test suite
+python -m unittest discover tests
+```
+
+---
+
 ## Model Training & Evaluation
 
 To train the LightGBM models for annualized electricity and natural gas consumption and evaluate against the baseline median predictor:

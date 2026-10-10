@@ -73,13 +73,18 @@ Property value uplift percentages by EPC band improvement.
 
 | Column | Type | Description |
 | :--- | :--- | :--- |
-| `rating_bands_improved` | Integer | Improvement delta in EPC rating bands (`0`, `1`, `2`) |
+| `rating_bands_improved` | Integer | Improvement delta in EPC rating bands (`0`, `1`, `2`, `3`) |
 | `uplift_low_pct` | Float | Lower bound estimated value uplift percentage |
 | `uplift_high_pct` | Float | Upper bound estimated value uplift percentage |
 | `source_url` | String | Citation URL for published benchmark |
 
-> [!NOTE]
-> The source gives a single average, the uplift is over and above local house price growth, and it is UK data from 30,000 homes.
+### Uplift reference
+
+- **Source**: One source (Knight Frank, October 2022).
+- **Single Average Figures**: Single average figures so low equals high.
+- **Market**: England and Wales market.
+- **Price Growth**: Uplift is on top of local price growth.
+- **Approximation**: The 3-band row uses the F or G to C figure (19.6%) as an approximation.
 
 ---
 
@@ -101,28 +106,82 @@ Each rule implemented in `data/generate_data.py`, `data/make_monthly.py`, and `d
 
 ---
 
-## 4. Known Limits
+## 4. Missing Data Handling
 
-- Validation R2 is 0.9763 for gas and 0.9816 for electricity. This is high because all labels are generated from our own rules with limited noise, and energy_rating is itself derived from the same hidden efficiency index. The result shows the model recovered our generator's logic. It is not evidence of real-world accuracy. Planned improvement: add more noise and check against real data.
-- **Rule-Derived Labels**: All labels, classifications, and energy ratings originate from programmatic rule heuristics rather than empirical physical meter telemetry or certified on-site RdSAP surveys.
-- **Estimated Figures**: All energy savings, consumption figures, and valuations are estimates, not guarantees.
-- **Uniform Regional Pricing**: Regional price per m² does not account for micro-location differences (e.g., individual postcodes or transport links).
-- **Stylized Solar Profile**: Rooftop solar generation is calculated using a stylized annual factor (850 kWh/kWp/yr with 40% domestic self-consumption) rather than hourly solar irradiance simulations.
-- **Stylized Heating Fuel Splits**: Gas heating is zeroed out for all heat pumps, and electric heating relies on resistance benchmarks.
+Per Rule 4 (docs/RULES.md), missing data is never treated as zero. Incomplete records and omitted survey entries are handled through explicit rules:
+
+### The 9-Month Rule for Annualisation
+- **Threshold**: When deriving annualized consumption from monthly meter telemetry via `annualise()` (`data/annualise.py`), a minimum of 9 valid months is strictly required (`MIN_MONTHS_REQUIRED = 9`).
+- **Scaling Formula**: If $\text{count}(\text{present\_months}) \ge 9$, annual consumption is scaled to a full 12-month estimate:
+  $$\text{annual\_consumption} = \left(\frac{\sum \text{present\_months}}{\text{count}(\text{present\_months})}\right) \times 12.0$$
+- **Insufficient Data**: If fewer than 9 months are present (< 9 months), `annualise()` returns `None`. In `properties.csv`, these properties receive empty string entries (`""`) for `annual_electricity_kwh` and `annual_gas_kwh` (affecting exactly 15 homes out of 1,500).
+- **No Zero Imputation**: Missing monthly meter readings within an individual home's timeline are omitted from both the sum and the month count. They are never imputed as zero, which would artificially depress average monthly demand and distort the extrapolation.
+
+### Handling Missing Values in Features & Targets
+- **Survey Feature Missingness**: Non-critical building survey fields (`loft_insulation`, `wall_insulation`, `smart_controls`) feature an intentional ~3% missing rate to simulate incomplete physical inspections. These are stored as empty values (`None` / `""`) in CSVs rather than defaulting to zero or arbitrary category assumptions.
+- **Model Feature Imputation**: In model training and prospective scoring pipelines (`models/train_energy.py`), missing survey categorical values are imputed with the category `"unavailable"` and accompanied by an explicit warning, adhering strictly to Rule 4.
+- **Model Target Filtering**: Homes with fewer than 9 months of meter readings lack target labels (`annual_electricity_kwh` and `annual_gas_kwh` are `None`). These 15 records are dropped from the training and validation splits prior to fitting to prevent training on unobserved targets.
 
 ---
 
-## 5. How to Regenerate
+## 5. Leakage Rules
 
-To regenerate all datasets deterministically using random seed `42`:
+To ensure strict data integrity and prevent data leakage between evaluation partitions and across the prediction lifecycle:
+
+### Customer-Level Partitioning
+- **Portfolio Ownership**: Exactly 20% of customer accounts in the dataset own two properties, while 80% own one property (representing multi-property landlord portfolios).
+- **Split Mechanism**: Splitting randomly at the property level would risk placing properties owned by the same customer into both training and evaluation sets, leaking customer-level behavioral and specification patterns.
+- **Strict Customer Splitting**: `models/split.py` partitions records strictly by `customer_id` using a fixed random seed (`42`):
+  - **Train**: ~70% of customer accounts (1,042 properties; 1,033 with complete annual targets)
+  - **Validation**: ~15% of customer accounts (230 properties; 228 with complete annual targets)
+  - **Test**: ~15% of customer accounts (228 properties; held out completely)
+- **Zero Cross-Split Contamination**: All properties belonging to a customer are assigned to the exact same split partition. No customer ID and no property ID exists in more than one partition.
+
+### Fields NOT Available at Prediction Time
+Prospective models predicting energy consumption must only use property attributes observable at assessment time. As codified in `docs/schema.md`, the following fields are strictly excluded from prediction features:
+1. **Past Sale Prices (`sales_history.csv: price`, `energy_rating_at_sale`, `date`)**: Historical transaction records represent realized historical market outcomes, not intrinsic building characteristics guaranteed to exist for prospective properties.
+2. **Current Valuation Estimate (`properties.csv: current_value_estimate`)**: Current estimated market valuation is an outcome proxy that is not permissible as an input feature for consumption forecasting.
+3. **True Annual Ground-Truth (`data/processed/_truth_annual.csv: electricity_kwh`, `gas_kwh`)**: Unobservable ground truth prior to metering; prohibited from being used as features.
+4. **Target Labels (`properties.csv: annual_electricity_kwh`, `annual_gas_kwh`)**: These annualized figures are the prediction targets themselves; they require a completed future monitoring year.
+5. **Identifiers (`property_id`, `customer_id`)**: Non-generalizable unique record keys excluded to avoid identifier memorization.
+6. **Future Data Points**: Future monthly meter readings (`energy_usage.csv`), future EPC certificates, future carbon emission factors, or future sale dates.
+
+---
+
+## 6. Known Limits
+
+- Validation R2 is 0.9763 for gas and 0.9816 for electricity. This is high because all labels are generated from our own rules with limited noise, and energy_rating is itself derived from the same hidden efficiency index. The result shows the model recovered our generator's logic. It is not evidence of real-world accuracy. Planned improvement: add more noise and check against real data.
+- **Rule-Derived Labels**: All labels, classifications, and energy ratings originate from programmatic rule heuristics rather than empirical physical meter telemetry or certified on-site RdSAP surveys.
+- **Estimated Figures**: All energy savings, consumption figures, and valuations are estimates, not guarantees (docs/RULES.md rule 10).
+- **Uniform Regional Pricing**: Regional price per m² does not account for micro-location differences (e.g., individual postcodes or transport links).
+- **Stylized Solar Profile**: Rooftop solar generation is calculated using a stylized annual factor (850 kWh/kWp/yr with 40% domestic self-consumption) rather than hourly solar irradiance simulations.
+- **Stylized Heating Fuel Splits**: Gas heating is zeroed out for all heat pumps, and electric heating relies on resistance benchmarks.
+- **Absence of Occupant Behavior Variance**: In-the-wild physical dwellings exhibit human occupant behavior variances (thermostat setpoints, occupant density, schedule variation) and unobserved thermal bridging that synthetic rule formulations do not capture.
+- **Held-Out Test Set**: The test split (228 properties) is kept strictly held out and has not been touched during model evaluation; all reported performance metrics reflect the validation split only.
+
+---
+
+## 7. How to Regenerate
+
+To regenerate all datasets, monthly usage records, splits, and trained models from scratch using random seed `42`:
 
 ```bash
+# 0. Activate virtual environment (if using one)
+source .venv/bin/activate
+
+# 1. Generate base properties, truth annual, initial monthly usage, and sales history
 python data/generate_data.py
-```
 
-To run the verification test suite:
+# 2. Generate monthly usage records from truth annual data
+python data/make_monthly.py
 
-```bash
+# 3. Create customer-partitioned train / validation / test splits
+python models/split.py
+
+# 4. Train LightGBM energy models and evaluate against baseline
+python models/train_energy.py
+
+# 5. Run the complete test suite
 python -m unittest discover tests
 ```
 
