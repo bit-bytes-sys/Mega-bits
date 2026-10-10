@@ -82,7 +82,7 @@ Property value uplift percentages by EPC band improvement.
 
 - **Source**: One source (Knight Frank, October 2022).
 - **Single Average Figures**: Single average figures so low equals high.
-- **Market**: England and Wales market.
+- **Market**: UK homes, based on the source's analysis of about 30,000 dwellings' EPC certificates before and after improvement.
 - **Price Growth**: Uplift is on top of local price growth.
 - **Approximation**: The 3-band row uses the F or G to C figure (19.6%) as an approximation.
 
