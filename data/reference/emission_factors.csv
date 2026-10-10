@@ -1,0 +1,3 @@
+fuel,kg_co2e_per_kwh,source,year
+electricity,0.13096,"UK Government GHG Conversion Factors 2026 (DESNZ), UK electricity tab, electricity generated - https://www.gov.uk/government/publications/greenhouse-gas-reporting-conversion-factors-2026",2026
+gas,0.18231,"UK Government GHG Conversion Factors 2026 (DESNZ), Fuels tab, natural gas kWh (Gross CV) - https://www.gov.uk/government/publications/greenhouse-gas-reporting-conversion-factors-2026",2026
