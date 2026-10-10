@@ -68,6 +68,19 @@ Contains 3,063 historical property transaction records (1 to 3 past sales per pr
 | `price` | Float | Historical realized sale price in GBP |
 | `energy_rating_at_sale` | String | EPC rating recorded at the time of sale (`A` through `G`) |
 
+### `data/reference/uplift_by_band.csv`
+Property value uplift percentages by EPC band improvement.
+
+| Column | Type | Description |
+| :--- | :--- | :--- |
+| `rating_bands_improved` | Integer | Improvement delta in EPC rating bands (`0`, `1`, `2`) |
+| `uplift_low_pct` | Float | Lower bound estimated value uplift percentage |
+| `uplift_high_pct` | Float | Upper bound estimated value uplift percentage |
+| `source_url` | String | Citation URL for published benchmark |
+
+> [!NOTE]
+> The source gives a single average, the uplift is over and above local house price growth, and it is UK data from 30,000 homes.
+
 ---
 
 ## 3. Data Generation Rules & Reasons
@@ -112,3 +125,9 @@ To run the verification test suite:
 ```bash
 python -m unittest discover tests
 ```
+
+---
+
+## Sources
+
+`data/reference/uplift_by_band.csv`: https://www.knightfrank.co.uk/research/article/2022/10/improving-your-epc-rating-could-increase-your-homes-value-by-up-to-20 - values are estimates from a published source, not guarantees.
