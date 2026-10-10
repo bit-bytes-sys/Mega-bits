@@ -1,6 +1,7 @@
 import csv
 import os
 import unittest
+from collections import Counter
 
 
 class TestDataProperties(unittest.TestCase):
@@ -32,7 +33,7 @@ class TestDataProperties(unittest.TestCase):
         self.assertTrue(os.path.exists(self.csv_path), f"{self.csv_path} does not exist.")
         with open(self.csv_path, "r", encoding="utf-8") as f:
             reader = list(csv.DictReader(f))
-        self.assertEqual(len(reader), 200, f"Expected 200 rows, found {len(reader)}.")
+        self.assertEqual(len(reader), 1500, f"Expected 1500 rows, found {len(reader)}.")
 
     def test_columns_match_schema(self):
         with open(self.csv_path, "r", encoding="utf-8") as f:
@@ -46,15 +47,17 @@ class TestDataProperties(unittest.TestCase):
         allowed_regions = {"london", "south", "midlands", "north"}
         allowed_energy_ratings = {"A", "B", "C", "D", "E", "F", "G"}
         allowed_heating_types = {"gas_boiler_old", "gas_boiler_modern", "electric", "heat_pump", "oil"}
-        allowed_insulation = {"none", "partial", "good"}
+        allowed_insulation = {"none", "partial", "good", ""}
         allowed_glazing = {"single", "double", "triple"}
         allowed_yes_no = {"yes", "no"}
-        allowed_smart_controls = {"none", "thermostat", "full"}
+        allowed_smart_controls = {"none", "thermostat", "full", ""}
 
         with open(self.csv_path, "r", encoding="utf-8") as f:
             rows = list(csv.DictReader(f))
 
         seen_prop_ids = set()
+        missing_count = 0
+
         for i, row in enumerate(rows):
             # Unique property_id
             self.assertTrue(row["property_id"], f"Row {i} has empty property_id")
@@ -76,6 +79,13 @@ class TestDataProperties(unittest.TestCase):
             self.assertIn(row["roof_suitable_for_solar"], allowed_yes_no, f"Invalid roof_suitable_for_solar: {row['roof_suitable_for_solar']}")
             self.assertIn(row["smart_controls"], allowed_smart_controls, f"Invalid smart_controls: {row['smart_controls']}")
 
+            # Check that missing data is never represented as 0
+            if row["loft_insulation"] == "":
+                missing_count += 1
+            self.assertNotEqual(row["loft_insulation"], "0")
+            self.assertNotEqual(row["wall_insulation"], "0")
+            self.assertNotEqual(row["smart_controls"], "0")
+
             # Numerical constraints
             floor_area = float(row["floor_area_m2"])
             self.assertGreater(floor_area, 0, f"Floor area must be > 0: {floor_area}")
@@ -93,10 +103,24 @@ class TestDataProperties(unittest.TestCase):
             self.assertGreater(elec_kwh, 0.0, f"Electricity kWh must be > 0: {elec_kwh}")
 
             gas_kwh = float(row["annual_gas_kwh"])
-            self.assertGreater(gas_kwh, 0.0, f"Gas kWh must be > 0: {gas_kwh}")
+            self.assertGreaterEqual(gas_kwh, 0.0, f"Gas kWh must be >= 0: {gas_kwh}")
 
-            months = int(row["months_available"])
-            self.assertTrue(1 <= months <= 12, f"Months available must be between 1 and 12: {months}")
+            if row["months_available"] != "":
+                months = int(row["months_available"])
+                self.assertTrue(1 <= months <= 12, f"Months available must be between 1 and 12: {months}")
+            else:
+                missing_count += 1
+
+        self.assertGreater(missing_count, 0, "Expected missing values in non-critical columns per Rule 8.")
+
+    def test_customer_sharing_rule(self):
+        with open(self.csv_path, "r", encoding="utf-8") as f:
+            rows = list(csv.DictReader(f))
+        cust_counts = Counter(r["customer_id"] for r in rows)
+        dual_owners = sum(1 for c, count in cust_counts.items() if count == 2)
+        total_customers = len(cust_counts)
+        pct_dual = dual_owners / total_customers
+        self.assertAlmostEqual(pct_dual, 0.20, delta=0.03, msg=f"Dual owner percentage was {pct_dual:.2%}")
 
 
 if __name__ == "__main__":
