@@ -260,11 +260,17 @@ def analyse_property(
                     "high": round(high_val, 2),
                     "label": "Indicative estimate, not a guarantee",
                 }
+                if value_obj["low"] == value_obj["high"]:
+                    warnings.append(
+                        "Value uplift is a single average figure from the source, so low and high are the same; treat it as an indicative estimate"
+                    )
             else:
+                value_obj = None
                 warnings.append(
-                    f"Rating band improvement count {bands_jump} is not in the uplift reference data; value uplift unavailable."
+                    f"Value range unavailable: no uplift figure for {bands_jump} bands in the reference file"
                 )
         except Exception as e:
+            value_obj = None
             warnings.append(f"Uplift reference file unavailable: {e}")
 
     # Build response conforming exactly to docs/contract.json keys

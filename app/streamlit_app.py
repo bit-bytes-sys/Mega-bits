@@ -175,22 +175,32 @@ def main() -> None:
             st.metric("Improvement Potential", "Unavailable")
 
     # (5) Value range
-    st.markdown("#### Estimated Value Range")
+    st.markdown("#### Estimated Value After Retrofit")
     if value_obj is not None:
         low_val = value_obj.get("low", 0.0)
         high_val = value_obj.get("high", 0.0)
-        val_label = value_obj.get("label", "Indicative estimate, not a guarantee")
-        col_v1, col_v2 = st.columns(2)
-        with col_v1:
-            st.metric("Low Estimate", f"£{low_val:,.2f}")
-        with col_v2:
-            st.metric("High Estimate", f"£{high_val:,.2f}")
-        st.caption(f"*{val_label}*")
+        if low_val == high_val:
+            st.markdown(f"about £{low_val:,.2f} (single average figure, indicative estimate, not a guarantee)")
+        else:
+            st.markdown(f"£{low_val:,.2f} to £{high_val:,.2f}")
     else:
         # Find specific reason from warnings if available
-        value_reasons = [w for w in warnings_list if "uplift" in w.lower() or "current_value_estimate" in w.lower()]
-        reason_text = value_reasons[0] if value_reasons else "Missing valuation data or unmapped band jump."
-        st.warning(f"**Value range unavailable:** {reason_text}")
+        value_reasons = [
+            w for w in warnings_list
+            if "value range unavailable" in w.lower()
+            or "uplift" in w.lower()
+            or "current_value_estimate" in w.lower()
+            or "improvement potential is unavailable" in w.lower()
+        ]
+        if value_reasons:
+            reason_text = value_reasons[0]
+            if reason_text.lower().startswith("value range unavailable:"):
+                detail = reason_text.split(":", 1)[1].strip()
+                st.warning(f"**Value range unavailable:** {detail}")
+            else:
+                st.warning(f"**Value range unavailable:** {reason_text}")
+        else:
+            st.warning("**Value range unavailable:** No uplift figure in the reference file.")
 
     st.markdown("---")
 

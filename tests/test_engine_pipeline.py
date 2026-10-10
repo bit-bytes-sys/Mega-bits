@@ -158,6 +158,96 @@ def test_value_low_less_than_high_when_different():
         assert low1 < high1
         assert low1 == 102500.0
         assert high1 == 105500.0
+
+        single_warning = (
+            "Value uplift is a single average figure from the source, "
+            "so low and high are the same; treat it as an indicative estimate"
+        )
+        assert single_warning not in result["warnings"]
+        assert single_warning not in result_band1["warnings"]
+    finally:
+        if tmp_csv_path.exists():
+            tmp_csv_path.unlink()
+
+
+def test_value_equal_low_and_high_gives_single_figure_warning():
+    """Equal low and high gives value.low == value.high and the single-figure warning."""
+    import tempfile
+
+    csv_content = (
+        "rating_bands_improved,uplift_low_pct,uplift_high_pct,source_url\n"
+        "1,3.0,3.0,https://example.com\n"
+    )
+    with tempfile.NamedTemporaryFile(mode="w", suffix=".csv", delete=False) as f:
+        f.write(csv_content)
+        tmp_csv_path = Path(f.name)
+
+    try:
+        home = {
+            "property_id": "PROP_TEST_EQUAL",
+            "floor_area_m2": 100.0,
+            "annual_electricity_kwh": 3500.0,
+            "annual_gas_kwh": 14000.0,
+            "energy_rating": "E",
+            "heating_type": "gas_boiler_old",
+            "loft_insulation": "none",
+            "wall_insulation": "none",
+            "glazing": "single",
+            "smart_controls": "none",
+            "roof_suitable_for_solar": "yes",
+            "solar_kwp": 0.0,
+            "current_value_estimate": 100000.0,
+        }
+        result = analyse_property(
+            home,
+            selected_retrofits=["Loft insulation", "Double glazing"],
+            uplift_path=tmp_csv_path,
+        )
+        assert result["value"] is not None
+        assert result["value"]["low"] == result["value"]["high"] == 103000.0
+        expected_warning = (
+            "Value uplift is a single average figure from the source, "
+            "so low and high are the same; treat it as an indicative estimate"
+        )
+        assert expected_warning in result["warnings"]
+    finally:
+        if tmp_csv_path.exists():
+            tmp_csv_path.unlink()
+
+
+def test_value_band_missing_from_reference_gives_none_and_warning():
+    """A band missing from reference file gives value None and the specific warning."""
+    import tempfile
+
+    # Fake file only has band 1, but this property achieves band 3 (improvement >= 40%)
+    csv_content = (
+        "rating_bands_improved,uplift_low_pct,uplift_high_pct,source_url\n"
+        "1,3.0,3.0,https://example.com\n"
+    )
+    with tempfile.NamedTemporaryFile(mode="w", suffix=".csv", delete=False) as f:
+        f.write(csv_content)
+        tmp_csv_path = Path(f.name)
+
+    try:
+        home = {
+            "property_id": "PROP_TEST_MISSING_BAND",
+            "floor_area_m2": 100.0,
+            "annual_electricity_kwh": 3500.0,
+            "annual_gas_kwh": 14000.0,
+            "energy_rating": "E",
+            "heating_type": "gas_boiler_old",
+            "loft_insulation": "none",
+            "wall_insulation": "none",
+            "glazing": "single",
+            "smart_controls": "none",
+            "roof_suitable_for_solar": "yes",
+            "solar_kwp": 0.0,
+            "current_value_estimate": 100000.0,
+        }
+        result = analyse_property(home, uplift_path=tmp_csv_path)
+        assert result["value"] is None
+        expected_warning = "Value range unavailable: no uplift figure for 3 bands in the reference file"
+        assert expected_warning in result["warnings"]
     finally:
         if tmp_csv_path.exists():
             tmp_csv_path.unlink()
@@ -177,6 +267,12 @@ class TestEnginePipeline(unittest.TestCase):
 
     def test_value_low_less_than_high_when_different(self):
         test_value_low_less_than_high_when_different()
+
+    def test_value_equal_low_and_high_gives_single_figure_warning(self):
+        test_value_equal_low_and_high_gives_single_figure_warning()
+
+    def test_value_band_missing_from_reference_gives_none_and_warning(self):
+        test_value_band_missing_from_reference_gives_none_and_warning()
 
 
 if __name__ == "__main__":
