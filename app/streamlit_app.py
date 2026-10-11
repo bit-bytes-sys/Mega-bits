@@ -19,6 +19,8 @@ import pandas as pd
 import streamlit as st
 
 from engine.pipeline import analyse_property
+from llm.check_numbers import check_numbers
+from llm.explain import explain
 
 @st.cache_data
 def load_properties_data() -> pd.DataFrame:
@@ -146,7 +148,13 @@ def main() -> None:
     with col_p1:
         if pkg_elec is not None:
             elec_delta = "Uses more grid electricity" if pkg_elec < 0 else "Net electricity saved"
-            st.metric("Package Electricity Saving", f"{pkg_elec:+.1f} kWh/yr", delta=elec_delta)
+            elec_delta_color = "inverse" if pkg_elec < 0 else "normal"
+            st.metric(
+                "Package Electricity Saving",
+                f"{pkg_elec:+.1f} kWh/yr",
+                delta=elec_delta,
+                delta_color=elec_delta_color,
+            )
         else:
             st.metric("Package Electricity Saving", "N/A")
 
@@ -207,7 +215,39 @@ def main() -> None:
     # (6) AI Explanation box
     st.subheader("4. AI Property Insights")
     with st.container(border=True):
-        st.info("Explanation coming soon")
+        if "explanations" not in st.session_state:
+            st.session_state["explanations"] = {}
+
+        col_btn, _ = st.columns([2, 3])
+        with col_btn:
+            btn_clicked = st.button("Generate explanation", key=f"btn_explain_{selected_id}")
+
+        if btn_clicked:
+            if selected_id not in st.session_state["explanations"]:
+                with st.spinner("Generating explanation..."):
+                    st.session_state["explanations"][selected_id] = explain(analysis)
+
+        if selected_id in st.session_state["explanations"]:
+            explanation = st.session_state["explanations"][selected_id]
+            is_fallback = getattr(explanation, "is_fallback", False) or "[Fallback template" in str(explanation)
+
+            if is_fallback:
+                err_detail = getattr(explanation, "error", None)
+                msg = f" (Reason: {err_detail})" if err_detail else ""
+                st.warning(f"⚠️ This explanation is using the fallback template{msg}.")
+                st.markdown(str(explanation))
+            else:
+                st.caption("AI-written explanation of our calculated numbers")
+                st.markdown(str(explanation))
+
+            # Verify numbers against calculated results
+            unsupported = check_numbers(str(explanation), analysis)
+            if unsupported:
+                st.warning(
+                    f"⚠️ Small warning: Unverified numbers found in explanation: {unsupported}"
+                )
+        else:
+            st.info("Click 'Generate explanation' above to produce a customer summary for this property.")
 
     st.markdown("---")
 
