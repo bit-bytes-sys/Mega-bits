@@ -135,6 +135,16 @@ def normalize_retrofit_id(r: str) -> Optional[str]:
         return RETROFIT_ALIASES[clean]
     if clean_no_und in RETROFIT_ALIASES:
         return RETROFIT_ALIASES[clean_no_und]
+    if clean.startswith("solar") or "solar" in clean:
+        return "solar"
+    if clean.startswith("loft") or "loft" in clean:
+        return "loft_insulation"
+    if clean.startswith("glaz") or "glazing" in clean or "window" in clean:
+        return "double_glazing"
+    if clean.startswith("thermostat") or "thermostat" in clean or "smart" in clean:
+        return "smart_thermostat"
+    if clean.startswith("heat_pump") or "heat pump" in clean_no_und or "ashp" in clean:
+        return "heat_pump"
     if clean in APPLY_ORDER:
         return clean
     return None

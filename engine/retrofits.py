@@ -182,15 +182,15 @@ def simulate_retrofits(
         normalized_selected = set()
         for r in selected_retrofits:
             clean = str(r).strip().lower().replace(" ", "_").replace("-", "_")
-            if clean in ("loft", "loft_insulation", "loft_insulation_top_up"):
+            if clean in ("loft", "loft_insulation", "loft_insulation_top_up") or "loft" in clean:
                 normalized_selected.add("loft_insulation")
-            elif clean in ("glazing", "double_glazing", "windows"):
+            elif clean in ("glazing", "double_glazing", "windows") or "glazing" in clean or "window" in clean:
                 normalized_selected.add("double_glazing")
-            elif clean in ("thermostat", "smart_thermostat", "smart_controls"):
+            elif clean in ("thermostat", "smart_thermostat", "smart_controls") or "thermostat" in clean or "smart" in clean:
                 normalized_selected.add("smart_thermostat")
-            elif clean in ("heat_pump", "air_source_heat_pump", "ashp"):
+            elif clean in ("heat_pump", "air_source_heat_pump", "ashp") or "heat_pump" in clean or "heat pump" in str(r).lower() or "ashp" in clean:
                 normalized_selected.add("heat_pump")
-            elif clean in ("solar", "solar_pv", "solar_panels"):
+            elif clean in ("solar", "solar_pv", "solar_panels") or "solar" in clean:
                 normalized_selected.add("solar")
             elif clean in allowed_ids:
                 normalized_selected.add(clean)

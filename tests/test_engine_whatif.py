@@ -164,6 +164,16 @@ def test_empty_selection_returns_warning():
     assert len(res_none["package"]["retrofits"]) == 0
 
 
+def test_display_name_recognition():
+    """Display names such as 'Solar PV (4.0 kWp)' and 'Loft Insulation Top-up' are properly recognized."""
+    home = _create_sample_home()
+    result = compare_packages(home, selected_retrofits=["Loft Insulation Top-up", "Solar PV (4.0 kWp)"])
+    assert "loft_insulation" in result["single"]
+    assert "solar" in result["single"]
+    assert result["package"]["package"]["elec_saving_kwh"] > 0.0
+    assert result["package"]["package"]["gas_saving_kwh"] > 0.0
+
+
 class TestEngineWhatIf(unittest.TestCase):
     """Unittest wrapper for CI test discovery."""
 
@@ -181,6 +191,9 @@ class TestEngineWhatIf(unittest.TestCase):
 
     def test_empty_selection_returns_warning(self):
         test_empty_selection_returns_warning()
+
+    def test_display_name_recognition(self):
+        test_display_name_recognition()
 
 
 if __name__ == "__main__":

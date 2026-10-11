@@ -19,6 +19,7 @@ import pandas as pd
 import streamlit as st
 
 from engine.pipeline import analyse_property
+from engine.whatif import compare_packages
 from llm.check_numbers import check_numbers
 from llm.explain import explain
 
@@ -139,28 +140,67 @@ def main() -> None:
 
     # (4) Package savings & (5) Value Range
     st.subheader("3. Package Impact & Value Uplift")
-    col_p1, col_p2, col_p3, col_p4 = st.columns(4)
 
-    pkg_elec = package.get("elec_saving_kwh")
-    pkg_gas = package.get("gas_saving_kwh")
-    pkg_carbon = package.get("carbon_saving_kg")
+    # Multiselect listing only retrofits feasible for the selected home, all feasible selected by default
+    feasible_names = [r.get("name") for r in retrofits if r.get("name")]
+    selected_retrofits = st.multiselect(
+        "Choose retrofits to try",
+        options=feasible_names,
+        default=feasible_names,
+        key=f"whatif_retrofits_{selected_id}",
+    )
+
+    # Call compare_packages from engine/whatif.py
+    whatif_res = compare_packages(property_row, selected_retrofits=selected_retrofits)
+    whatif_pkg = whatif_res.get("package") or {}
+    pkg_numbers = whatif_pkg.get("package") or {}
+
+    pkg_elec = pkg_numbers.get("elec_saving_kwh")
+    pkg_gas = pkg_numbers.get("gas_saving_kwh")
+    pkg_carbon = pkg_numbers.get("carbon_saving_kg")
+    potential_pct = whatif_pkg.get("improvement_potential_pct")
+    pkg_value = whatif_pkg.get("value")
+
+    # If nothing is selected, show warning
+    if not selected_retrofits:
+        st.warning("⚠️ No retrofit selected. Showing baseline figures with zero retrofit savings.")
+
+    # 1) Package electricity, gas and carbon savings
+    col_p1, col_p2, col_p3, col_p4 = st.columns(4)
 
     with col_p1:
         if pkg_elec is not None:
-            elec_delta = "Uses more grid electricity" if pkg_elec < 0 else "Net electricity saved"
-            elec_delta_color = "inverse" if pkg_elec < 0 else "normal"
-            st.metric(
-                "Package Electricity Saving",
-                f"{pkg_elec:+.1f} kWh/yr",
-                delta=elec_delta,
-                delta_color=elec_delta_color,
-            )
+            if pkg_elec < 0:
+                n_val = abs(pkg_elec)
+                n_str = f"{n_val:.1f}" if n_val % 1 != 0 else f"{int(n_val)}"
+                elec_msg = f"uses {n_str} kWh more electricity"
+                st.metric(
+                    "Package Electricity Saving",
+                    value=elec_msg,
+                    delta=f"uses {n_val:.1f} kWh more electricity",
+                    delta_color="inverse",
+                )
+                st.markdown(
+                    f"<p style='color: #ff4b4b; font-weight: 600; margin-top: -10px;'>⚠️ {elec_msg}</p>",
+                    unsafe_allow_html=True,
+                )
+            else:
+                st.metric(
+                    "Package Electricity Saving",
+                    f"{pkg_elec:+.1f} kWh/yr",
+                    delta="Net electricity saved" if pkg_elec > 0 else "No change",
+                    delta_color="normal",
+                )
         else:
             st.metric("Package Electricity Saving", "N/A")
 
     with col_p2:
         if pkg_gas is not None:
-            st.metric("Package Gas Saving", f"{pkg_gas:+.1f} kWh/yr", delta="Gas demand reduced")
+            st.metric(
+                "Package Gas Saving",
+                f"{pkg_gas:+.1f} kWh/yr",
+                delta="Gas demand reduced" if pkg_gas > 0 else "No change",
+            )
         else:
             st.metric("Package Gas Saving", "N/A")
 
@@ -180,17 +220,70 @@ def main() -> None:
         if potential_pct is not None:
             st.metric("Improvement Potential", f"{potential_pct:.1f}%", help="Total energy reduction across fuels")
         else:
-            st.metric("Improvement Potential", "Unavailable")
+            st.metric("Improvement Potential", "0.0%" if not selected_retrofits else "Unavailable")
+
+    # 2) Small table called Single vs package with one row per retrofit, a row for the sum of the singles, a row for the package, and a row for the difference
+    st.markdown("#### Single vs package")
+    table_rows = []
+
+    # One row per retrofit
+    for r_id, r_info in whatif_res.get("single", {}).items():
+        r_name = r_info.get("name") or r_id.replace("_", " ").title()
+        table_rows.append({
+            "Retrofit": r_name,
+            "Electricity (kWh/yr)": r_info.get("elec_saving_kwh", 0.0),
+            "Gas (kWh/yr)": r_info.get("gas_saving_kwh", 0.0),
+            "Carbon (kg CO2e/yr)": r_info.get("carbon_saving_kg", 0.0),
+        })
+
+    # Row for the sum of the singles
+    sum_singles = whatif_res.get("sum_of_singles") or {}
+    table_rows.append({
+        "Retrofit": "Sum of singles",
+        "Electricity (kWh/yr)": sum_singles.get("elec_saving_kwh", 0.0),
+        "Gas (kWh/yr)": sum_singles.get("gas_saving_kwh", 0.0),
+        "Carbon (kg CO2e/yr)": sum_singles.get("carbon_saving_kg", 0.0),
+    })
+
+    # Row for the package
+    table_rows.append({
+        "Retrofit": "Package",
+        "Electricity (kWh/yr)": pkg_elec if pkg_elec is not None else 0.0,
+        "Gas (kWh/yr)": pkg_gas if pkg_gas is not None else 0.0,
+        "Carbon (kg CO2e/yr)": pkg_carbon if pkg_carbon is not None else 0.0,
+    })
+
+    # Row for the difference (overlap)
+    gap = whatif_res.get("interaction_gap") or {}
+    table_rows.append({
+        "Retrofit": "Difference (overlap)",
+        "Electricity (kWh/yr)": gap.get("elec_saving_kwh", 0.0),
+        "Gas (kWh/yr)": gap.get("gas_saving_kwh", 0.0),
+        "Carbon (kg CO2e/yr)": gap.get("carbon_saving_kg", 0.0),
+    })
+
+    df_whatif = pd.DataFrame(table_rows)
+    st.dataframe(df_whatif, width="stretch", hide_index=True)
+
+    # 3) One line under the table
+    st.markdown("Savings overlap, so the package is smaller than the sum of the single savings.")
+    st.caption("The numbers in this section come from code only.")
 
     # (5) Value range
     st.markdown("#### Estimated Value After Retrofit")
-    if value_obj is not None:
-        low_val = value_obj.get("low", 0.0)
-        high_val = value_obj.get("high", 0.0)
+    if pkg_value is not None:
+        low_val = pkg_value.get("low", 0.0)
+        high_val = pkg_value.get("high", 0.0)
         if low_val == high_val:
             st.markdown(f"about £{low_val:,.2f} (single average figure, indicative estimate, not a guarantee)")
         else:
             st.markdown(f"£{low_val:,.2f} to £{high_val:,.2f}")
+    elif not selected_retrofits:
+        curr_val = property_row.get("current_value_estimate")
+        if curr_val is not None:
+            st.info(f"Baseline estimated property value: £{float(curr_val):,.2f} (no retrofit package applied).")
+        else:
+            st.info("Baseline property value unavailable.")
     else:
         # Find specific reason from warnings if available
         value_reasons = [
@@ -253,8 +346,13 @@ def main() -> None:
 
     # (7) Visible list of warnings
     st.subheader("5. Model Notices & Data Warnings")
-    if warnings_list:
-        for w in warnings_list:
+    all_warnings = list(warnings_list)
+    for w in whatif_res.get("warnings", []):
+        if w not in all_warnings:
+            all_warnings.append(w)
+
+    if all_warnings:
+        for w in all_warnings:
             st.warning(f"⚠️ {w}")
     else:
         st.success("No warnings reported for this property record.")

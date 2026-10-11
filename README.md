@@ -105,8 +105,11 @@ streamlit run app/streamlit_app.py
 ### What-If Scenario Analysis
 
 - **Module**: [`engine/whatif.py`](engine/whatif.py) provides `compare_packages(row, selected_retrofits)`.
+- **Interactive Multiselect**: The dashboard features an interactive multiselect (`Choose retrofits to try`) listing only feasible retrofits for the selected home, with all feasible ones selected by default.
+- **Package Savings**: Displays package electricity, gas, and carbon savings. If electricity saving is negative, it is highlighted as `"uses N kWh more electricity"` in a distinctive colour.
+- **Single vs Package Table**: Presents a small summary table comparing standalone single retrofit savings against `Sum of singles`, `Package`, and `Difference (overlap)`.
+- **Physics Rationale**: Notes under the comparison table that savings overlap, so the package is smaller than the sum of the single savings.
 - **Thermodynamic Sequence**: Applies measures in fixed physical order (`loft_insulation`, `double_glazing`, `smart_thermostat`, `heat_pump`, `solar`) regardless of input selection order.
-- **Interaction Gap**: Compares standalone single retrofit savings (`sum_of_singles`) against sequential package savings (`package`) to report the `interaction_gap` per fuel, eliminating double-counted savings.
 - **Guards**: Empty selections return the baseline property with a `"No retrofit selected"` warning, and infeasible measures are skipped with explanatory notices.
 
 ### Known Limits
