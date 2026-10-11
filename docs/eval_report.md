@@ -77,3 +77,55 @@ The table below compares the validation split performance of the baseline median
 - All energy savings, consumption figures, and valuations are estimates, not guarantees.
 - Regional floor area pricing and heating efficiency factors are based on stylized benchmarks rather than empirical metered micro-climate distributions.
 - In-the-wild physical dwellings exhibit human occupant behavior variances and unobserved thermal bridging that synthetic rule formulations do not capture.
+
+---
+
+## Value model
+
+### Method
+
+We train a regression model to predict the estimated current property market value (`current_value_estimate`) in GBP from dwelling features.
+All property valuation metrics are estimates, not guarantees.
+
+- **Algorithm**: LightGBM Regressor (`LGBMRegressor`, seed 42), with automatic fallback to scikit-learn `RandomForestRegressor` (seed 42) if LightGBM is unavailable.
+- **Split Discipline**:
+  - Training is performed strictly on the **train split** only.
+  - Baseline medians are computed exclusively on the **train split**.
+  - Evaluation is reported strictly on the held-out **validation split** only.
+  - The **test split** is held out and completely untouched.
+  - Properties with missing `current_value_estimate` are dropped; properties are never dropped merely because annual energy columns are missing.
+- **Baseline Benchmark**:
+  - Predicts the **median `current_value_estimate` of the TRAIN split for each `(region, property_type)` pair**.
+  - If any pair is missing from the train split, it falls back to the median for the `property_type` and logs a note.
+
+### Features
+
+The model uses the exact same feature list as `models/train_energy.py` (13 features):
+- **Architectural & Spatial**: `property_type`, `age_band`, `floor_area_m2`, `bedrooms`, `region`
+- **Building Fabric & Efficiency**: `energy_rating`, `heating_type`, `loft_insulation`, `wall_insulation`, `glazing`
+- **Generation & Controls**: `solar_kwp`, `smart_controls`, `roof_suitable_for_solar`
+
+**Banned & Excluded Columns**:
+- Identifiers: `property_id`, `customer_id`
+- Sales transaction history: `sales_history.csv` (`price`, `date`, `energy_rating_at_sale`)
+- Ground truth & meter consumption: `data/processed/_truth_annual.csv`, `annual_electricity_kwh`, `annual_gas_kwh`, `energy_usage.csv`, `months_available`
+- Missing survey responses are imputed with `"unavailable"` rather than 0 per Rule 4.
+
+### Results table
+
+Validation split evaluation (N = 230, baseline vs model):
+
+| Target | Metric | Baseline (Train Region × Type Median) | Model (LightGBM) |
+| :--- | :--- | :--- | :--- |
+| **Current Value (£)** | MAE | £54,390.90 | **£13,724.18** |
+| **Current Value (£)** | RMSE | £85,291.42 | **£19,340.44** |
+| **Current Value (£)** | R² | 0.8575 | **0.9927** |
+| **Current Value (£)** | Median Absolute Percentage Error | 14.16% (0.1416) | **3.68% (0.0368)** |
+
+*Note: All metrics computed exclusively on the validation split.*
+
+### Limits
+
+current_value_estimate comes from our own generator rules, so a good score shows the model learned our rules, not real market accuracy.
+- All valuations, property price estimates, and savings figures are estimates, not guarantees.
+- In actual residential markets, valuations are influenced by specific location micro-factors, school catchment areas, internal condition, and macro-economic factors that are unobserved in synthetic rule sets.
