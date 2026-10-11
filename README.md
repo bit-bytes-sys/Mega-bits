@@ -102,6 +102,13 @@ streamlit run app/streamlit_app.py
 - **Robust Fallback**: If the API call fails, times out, returns an error (such as 404), or if `LLM_API_KEY` is missing, a fixed template explanation is automatically used and clearly labeled as a fallback.
 - **Verification via `check_numbers`**: The [`llm/check_numbers.py`](llm/check_numbers.py) utility scans the generated explanation and flags any number not grounded in the underlying calculation result JSON.
 
+### What-If Scenario Analysis
+
+- **Module**: [`engine/whatif.py`](engine/whatif.py) provides `compare_packages(row, selected_retrofits)`.
+- **Thermodynamic Sequence**: Applies measures in fixed physical order (`loft_insulation`, `double_glazing`, `smart_thermostat`, `heat_pump`, `solar`) regardless of input selection order.
+- **Interaction Gap**: Compares standalone single retrofit savings (`sum_of_singles`) against sequential package savings (`package`) to report the `interaction_gap` per fuel, eliminating double-counted savings.
+- **Guards**: Empty selections return the baseline property with a `"No retrofit selected"` warning, and infeasible measures are skipped with explanatory notices.
+
 ### Known Limits
 
 - **Rules of Thumb**: All energy savings and carbon reductions are estimates derived from physical rules of thumb, not bespoke thermodynamic building simulations or guarantees.
@@ -109,4 +116,4 @@ streamlit run app/streamlit_app.py
 - **Missing Data Handling**: Properties with missing annual consumption or floor area receive an `unavailable` score (`None`) and no retrofit recommendations.
 - **Valuation Uplift Source**: Property value uplift percentages come from a single October 2022 research report (Knight Frank) with uniform average figures.
 - **Gemini Rate Limits**: The free Gemini API tier is subject to strict quota and rate limits; if a request fails or is throttled, the application shows the fallback template explanation.
-- **Unfinished Features**: The interactive "what-if" retrofit customizer and the full automated AI evaluation test set are not built yet.
+- **Unfinished Features**: The full automated AI evaluation test set is not built yet.
