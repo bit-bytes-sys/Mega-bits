@@ -199,6 +199,46 @@ def test_heat_pump_wall_insulation_penalty():
     assert "wall" in hp["reason"].lower()
 
 
+def test_missing_smart_controls_omits_thermostat_and_adds_warning():
+    """Missing smart_controls must not recommend smart thermostat and must add a warning."""
+    home = {
+        "property_id": "TEST_MISSING_CONTROLS_01",
+        "floor_area_m2": 100.0,
+        "annual_electricity_kwh": 3000.0,
+        "annual_gas_kwh": 14000.0,
+        "heating_type": "gas_boiler_old",
+        "loft_insulation": "none",
+        "glazing": "double",
+        "smart_controls": "",  # Missing/empty
+        "roof_suitable_for_solar": "no",
+        "solar_kwp": 0.0,
+    }
+    result = simulate_retrofits(home)
+    retro_names = [r["name"] for r in result["retrofits"]]
+    assert "Smart Thermostat" not in retro_names
+    assert any("smart controls data missing" in w.lower() for w in result["warnings"])
+
+
+def test_missing_loft_insulation_omits_loft_retrofit_and_adds_warning():
+    """Missing loft_insulation must not recommend loft retrofit and must add a warning."""
+    home = {
+        "property_id": "TEST_MISSING_LOFT_01",
+        "floor_area_m2": 100.0,
+        "annual_electricity_kwh": 3000.0,
+        "annual_gas_kwh": 14000.0,
+        "heating_type": "gas_boiler_old",
+        "loft_insulation": None,  # Missing
+        "glazing": "double",
+        "smart_controls": "none",
+        "roof_suitable_for_solar": "no",
+        "solar_kwp": 0.0,
+    }
+    result = simulate_retrofits(home)
+    retro_names = [r["name"] for r in result["retrofits"]]
+    assert not any("loft" in n.lower() for n in retro_names)
+    assert any("loft insulation data missing" in w.lower() for w in result["warnings"])
+
+
 class TestEngineRetrofits(unittest.TestCase):
     """Unittest test runner wrapper."""
 
@@ -225,6 +265,12 @@ class TestEngineRetrofits(unittest.TestCase):
 
     def test_heat_pump_wall_insulation_penalty(self):
         test_heat_pump_wall_insulation_penalty()
+
+    def test_missing_smart_controls_omits_thermostat_and_adds_warning(self):
+        test_missing_smart_controls_omits_thermostat_and_adds_warning()
+
+    def test_missing_loft_insulation_omits_loft_retrofit_and_adds_warning(self):
+        test_missing_loft_insulation_omits_loft_retrofit_and_adds_warning()
 
 
 if __name__ == "__main__":

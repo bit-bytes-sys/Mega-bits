@@ -131,48 +131,72 @@ def simulate_retrofits(
     floor_area_m2 = _to_float(_get_val(row, "floor_area_m2")) or 100.0
 
     raw_loft = _get_val(row, "loft_insulation")
-    loft_insulation = str(raw_loft).strip().lower() if raw_loft else "none"
+    loft_insulation = str(raw_loft).strip().lower() if raw_loft else None
 
     raw_wall = _get_val(row, "wall_insulation")
-    wall_insulation = str(raw_wall).strip().lower() if raw_wall else "none"
+    wall_insulation = str(raw_wall).strip().lower() if raw_wall else None
 
     raw_glazing = _get_val(row, "glazing")
-    glazing = str(raw_glazing).strip().lower() if raw_glazing else "single"
+    glazing = str(raw_glazing).strip().lower() if raw_glazing else None
 
     raw_controls = _get_val(row, "smart_controls")
-    smart_controls = str(raw_controls).strip().lower() if raw_controls else "none"
+    smart_controls = str(raw_controls).strip().lower() if raw_controls else None
 
     raw_heating = _get_val(row, "heating_type")
-    heating_type = str(raw_heating).strip().lower() if raw_heating else "gas_boiler_old"
+    heating_type = str(raw_heating).strip().lower() if raw_heating else None
 
     raw_solar_roof = _get_val(row, "roof_suitable_for_solar")
-    roof_suitable = str(raw_solar_roof).strip().lower() in ("yes", "true", "1")
+    roof_suitable = str(raw_solar_roof).strip().lower() in ("yes", "true", "1") if raw_solar_roof is not None else False
 
     solar_kwp = _to_float(_get_val(row, "solar_kwp")) or 0.0
+
+    # Add warnings for missing retrofit feature inputs per Rule 4
+    if loft_insulation is None:
+        warnings.append("Loft insulation data missing; loft insulation retrofit not assessed.")
+    if glazing is None:
+        warnings.append("Glazing data missing; double glazing retrofit not assessed.")
+    if smart_controls is None:
+        warnings.append("Smart controls data missing; smart thermostat retrofit not assessed.")
+    if heating_type is None:
+        warnings.append("Heating type data missing; heat pump retrofit not assessed.")
+    if raw_solar_roof is None:
+        warnings.append("Roof solar suitability data missing; solar PV retrofit not assessed.")
 
     # Feasibility checks for each retrofit
     feasibility: Dict[str, Tuple[bool, str]] = {
         "loft_insulation": (
-            loft_insulation in ("none", "partial"),
-            f"Existing loft insulation is {loft_insulation}; top-up is only feasible for none or partial insulation.",
+            loft_insulation in ("none", "partial") if loft_insulation is not None else False,
+            f"Existing loft insulation is {loft_insulation}; top-up is only feasible for none or partial insulation."
+            if loft_insulation is not None
+            else "Loft insulation data missing; loft insulation retrofit not assessed.",
         ),
         "double_glazing": (
-            glazing == "single",
-            f"Current glazing is {glazing}; double glazing retrofit is only feasible for single glazing.",
+            glazing == "single" if glazing is not None else False,
+            f"Current glazing is {glazing}; double glazing retrofit is only feasible for single glazing."
+            if glazing is not None
+            else "Glazing data missing; double glazing retrofit not assessed.",
         ),
         "smart_thermostat": (
-            smart_controls == "none",
-            f"Smart heating controls already present ({smart_controls}); thermostat upgrade is only feasible for 'none'.",
+            smart_controls == "none" if smart_controls is not None else False,
+            f"Smart heating controls already present ({smart_controls}); thermostat upgrade is only feasible for 'none'."
+            if smart_controls is not None
+            else "Smart controls data missing; smart thermostat retrofit not assessed.",
         ),
         "heat_pump": (
-            heating_type in ("gas_boiler_old", "gas_boiler_modern"),
-            f"Version 1 only supports gas-heated homes (current heating: {heating_type}).",
+            heating_type in ("gas_boiler_old", "gas_boiler_modern") if heating_type is not None else False,
+            f"Version 1 only supports gas-heated homes (current heating: {heating_type})."
+            if heating_type is not None
+            else "Heating type data missing; heat pump retrofit not assessed.",
         ),
         "solar": (
-            roof_suitable and solar_kwp <= 0.0,
-            "Solar PV is not feasible: roof is unsuitable or solar panels are already installed."
-            if not roof_suitable
-            else "Solar PV is not feasible: property already has solar panels installed.",
+            roof_suitable and solar_kwp <= 0.0 if raw_solar_roof is not None else False,
+            "Roof solar suitability data missing; solar PV retrofit not assessed."
+            if raw_solar_roof is None
+            else (
+                "Solar PV is not feasible: roof is unsuitable or solar panels are already installed."
+                if not roof_suitable
+                else "Solar PV is not feasible: property already has solar panels installed."
+            ),
         ),
     }
 
@@ -201,9 +225,9 @@ def simulate_retrofits(
         for sel in normalized_selected:
             if sel in feasibility and not feasibility[sel][0]:
                 disp_name = sel.replace("_", " ")
-                warnings.append(
-                    f"Selected retrofit '{disp_name}' is not feasible for this home: {feasibility[sel][1]}"
-                )
+                msg = f"Selected retrofit '{disp_name}' is not feasible for this home: {feasibility[sel][1]}"
+                if msg not in warnings:
+                    warnings.append(msg)
     else:
         normalized_selected = set(allowed_ids)
 
