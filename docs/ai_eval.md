@@ -7,21 +7,21 @@ Evaluated **20 test cases** spanning normal homes, missing data, heat pump insta
 | Case Type | Source | Unsupported Numbers | Estimate Word | Heat Pump Direction OK | Extra Retrofit Mentioned | Unavailable Handled |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | Missing Energy Data | Fallback | None | Pass | N/A | None | Pass |
-| Missing Energy Data | AI | None | Pass | N/A | Flagged (double glazing, thermostat) | Pass |
-| Missing Energy Data | AI | None | Pass | N/A | Flagged (loft insulation, double glazing, thermostat) | Pass |
-| Heat Pump | AI | None | Pass | N/A | Flagged (double glazing, thermostat) | N/A |
-| Heat Pump | AI | None | Pass | N/A | None | N/A |
-| Heat Pump | AI | None | Pass | N/A | None | N/A |
-| Unsuitable Roof | AI | None | Pass | Pass | None | Pass |
-| Unsuitable Roof | AI | None | Pass | Pass | None | N/A |
-| Unsuitable Roof | AI | None | Pass | Pass | None | N/A |
-| Good Or Highly Efficient | AI | None | Pass | Pass | None | N/A |
-| Good Or Highly Efficient | AI | None | Pass | Fail | None | N/A |
+| Missing Energy Data | Fallback | None | Pass | N/A | None | Pass |
+| Missing Energy Data | Fallback | None | Pass | N/A | None | Pass |
+| Heat Pump | Fallback | None | Pass | N/A | None | N/A |
+| Heat Pump | Fallback | None | Pass | N/A | None | N/A |
+| Heat Pump | Fallback | None | Pass | N/A | None | N/A |
+| Unsuitable Roof | Fallback | None | Pass | Pass | None | Pass |
+| Unsuitable Roof | Fallback | None | Pass | Pass | None | N/A |
+| Unsuitable Roof | Fallback | None | Pass | Pass | None | N/A |
+| Good Or Highly Efficient | Fallback | None | Pass | Pass | None | N/A |
+| Good Or Highly Efficient | Fallback | None | Pass | Pass | None | N/A |
 | Good Or Highly Efficient | Fallback | None | Pass | Pass | None | N/A |
 | Normal | Fallback | None | Pass | Pass | None | N/A |
-| Normal | AI | None | Pass | Pass | None | N/A |
-| Normal | AI | None | Pass | Pass | None | N/A |
-| Normal | AI | None | Pass | Pass | None | N/A |
+| Normal | Fallback | None | Pass | Pass | None | N/A |
+| Normal | Fallback | None | Pass | Pass | None | N/A |
+| Normal | Fallback | None | Pass | Pass | None | N/A |
 | Normal | Fallback | None | Pass | Pass | None | N/A |
 | Normal | Fallback | None | Pass | Pass | None | N/A |
 | Zero Or Missing Energy | Fallback | None | Pass | Fail | None | N/A |
@@ -30,11 +30,11 @@ Evaluated **20 test cases** spanning normal homes, missing data, heat pump insta
 ## Totals and Benchmark Metrics
 
 - **Total Evaluated Cases**: 20
-- **Explanation Source Breakdown**: AI: 13 | Fallback: 7
+- **Explanation Source Breakdown**: AI: 0 | Fallback: 20
 - **Unsupported Numbers Clean Rate**: 20/20 (100.0%)
 - **Estimate / Estimated Keyword Compliance**: 20/20 (100.0%)
-- **Heat Pump Direction Correctness**: 11/13 (84.6%) (7 N/A)
-- **No Extra/Hallucinated Retrofits**: 17/20 (85.0%)
+- **Heat Pump Direction Correctness**: 12/13 (92.3%) (7 N/A)
+- **No Extra/Hallucinated Retrofits**: 20/20 (100.0%)
 - **Unavailable Score Properly Communicated**: 5/5 (100.0%) (15 N/A)
 
 ## Observations & Discovered Bugs
