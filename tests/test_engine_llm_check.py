@@ -135,7 +135,7 @@ def test_explain_fallback_on_api_404_error_does_not_crash():
     _EXPLANATION_CACHE.pop("PROP_404_TEST", None)
 
     mock_client = MagicMock()
-    mock_client.models.generate_content.side_effect = RuntimeError("404 Model models/gemini-3.8-flash is not found")
+    mock_client.models.generate_content.side_effect = RuntimeError("404 Model models/gemini-3.7-flash is not found")
 
     with patch.dict(os.environ, {"LLM_API_KEY": "fake_key"}):
         with patch("llm.explain.genai.Client", return_value=mock_client):

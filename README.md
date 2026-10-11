@@ -66,3 +66,47 @@ Run unit tests across the data, models, and recommendation engine:
 ```bash
 python -m unittest discover tests
 ```
+
+---
+
+## Engine and App
+
+### Setup & Execution Commands
+
+Follow these exact commands to set up the environment, run tests, execute the batch recommendation engine, and launch the interactive dashboard:
+
+```bash
+# 1. Create and activate a virtual environment
+python -m venv .venv
+source .venv/bin/activate
+
+# 2. Install required dependencies
+pip install pytest pandas streamlit google-genai
+
+# 3. Run all unit and integration tests
+python -m pytest
+
+# 4. Run full batch property analysis and ranking
+python -m engine.run_all
+
+# 5. Start the interactive Streamlit dashboard
+streamlit run app/streamlit_app.py
+```
+
+### AI Explanation
+
+- **Model & Configuration**: Uses Google Gemini (model `gemini-3.7-flash`, configured in a single constant in [`llm/explain.py`](llm/explain.py)).
+- **API Key Security**: Reads the API key strictly from the `LLM_API_KEY` environment variable; keys are never stored in code or files.
+- **On-Demand & Cached**: The explanation is generated only when the "Generate explanation" button is clicked in the Streamlit UI and is cached per property so repeated clicks do not re-call the API.
+- **Strict Grounding**: The AI only explains numbers that our code has already calculated; it never calculates, adds, converts, or estimates numbers itself.
+- **Robust Fallback**: If the API call fails, times out, returns an error (such as 404), or if `LLM_API_KEY` is missing, a fixed template explanation is automatically used and clearly labeled as a fallback.
+- **Verification via `check_numbers`**: The [`llm/check_numbers.py`](llm/check_numbers.py) utility scans the generated explanation and flags any number not grounded in the underlying calculation result JSON.
+
+### Known Limits
+
+- **Rules of Thumb**: All energy savings and carbon reductions are estimates derived from physical rules of thumb, not bespoke thermodynamic building simulations or guarantees.
+- **Heating System Suitability**: Heat pump retrofits are currently only offered for gas-heated properties (`gas_boiler_old`, `gas_boiler_modern`).
+- **Missing Data Handling**: Properties with missing annual consumption or floor area receive an `unavailable` score (`None`) and no retrofit recommendations.
+- **Valuation Uplift Source**: Property value uplift percentages come from a single October 2022 research report (Knight Frank) with uniform average figures.
+- **Gemini Rate Limits**: The free Gemini API tier is subject to strict quota and rate limits; if a request fails or is throttled, the application shows the fallback template explanation.
+- **Unfinished Features**: The interactive "what-if" retrofit customizer and the full automated AI evaluation test set are not built yet.

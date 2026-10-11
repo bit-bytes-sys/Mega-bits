@@ -10,7 +10,7 @@ from typing import Any, Dict, Optional
 from google import genai
 from google.genai import types
 
-MODEL_NAME = "gemini-3.8-flash"
+MODEL_NAME = "gemini-3.7-flash"
 
 SYSTEM_PROMPT = (
     "You explain a home energy report to a customer. "
