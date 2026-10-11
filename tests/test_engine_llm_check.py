@@ -119,32 +119,34 @@ def test_template_explanation_passes_number_check():
 def test_explain_fallback_on_missing_api_key():
     """explain() falls back to template and indicates fallback when LLM_API_KEY is not set."""
     data = {"property_id": "PROP_NO_KEY_TEST", "score": 60.0, "classification": "Moderate Efficiency"}
-    _EXPLANATION_CACHE.pop("PROP_NO_KEY_TEST", None)
+    _EXPLANATION_CACHE.clear()
 
     with patch.dict(os.environ, {}, clear=True):
         result = explain(data)
 
         assert result.is_fallback is True
-        assert "fallback" in result.lower()
+        assert result.fixed_text_used is True
+        assert result == template_explanation(data)
         assert "60" in result
 
 
 def test_explain_fallback_on_api_404_error_does_not_crash():
     """explain() catches 404 or other API errors, uses fallback, shows error type, and never crashes."""
     data = {"property_id": "PROP_404_TEST", "score": 72.0, "classification": "Good Efficiency"}
-    _EXPLANATION_CACHE.pop("PROP_404_TEST", None)
+    _EXPLANATION_CACHE.clear()
 
     mock_client = MagicMock()
-    mock_client.models.generate_content.side_effect = RuntimeError("404 Model models/gemini-3.7-flash is not found")
+    mock_client.models.generate_content.side_effect = RuntimeError("404 Model models/gemini-3.8-flash is not found")
 
     with patch.dict(os.environ, {"LLM_API_KEY": "fake_key"}):
         with patch("llm.explain.genai.Client", return_value=mock_client):
             result = explain(data)
 
             assert result.is_fallback is True
+            assert result.fixed_text_used is True
             assert result.error is not None
             assert "RuntimeError" in result.error or "Model not found" in result.error
-            assert "fallback" in result.lower()
+            assert result == template_explanation(data)
             assert "72" in result
 
 

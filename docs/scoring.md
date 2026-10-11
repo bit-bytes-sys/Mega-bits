@@ -183,12 +183,14 @@ Insulation affects both the official EPC energy rating (which reflects fabric ef
 ## 7. AI Explanation Integration
 
 AI-driven property report explanations are powered by [`llm/explain.py`](../llm/explain.py) and verified by [`llm/check_numbers.py`](../llm/check_numbers.py):
-- **Model**: Google Gemini (model `gemini-3.7-flash`, configured in a single constant in `llm/explain.py`).
-- **API Key Security**: Loaded strictly from the `LLM_API_KEY` environment variable, never hardcoded or saved to files.
-- **User-Initiated & Cached**: Generated only when the "Generate explanation" button is clicked in the Streamlit UI; results are cached per property to eliminate duplicate API requests.
+- **Model**: Google Gemini (configured via `LLM_MODEL` environment variable, defaulting to `gemini-3.8-flash` in a single constant in `llm/explain.py`).
+- **API Key Security**: Loaded strictly from the `LLM_API_KEY` environment variable, never hardcoded or committed to git (a `.env.example` template is provided and `.gitignore` ignores `.env`).
+- **User-Initiated & Scenario-Aware Caching**: Generated on demand in the Streamlit UI; cache keys incorporate `property_id`, selected retrofits, and model name so changed what-if selections never display stale summaries.
 - **Strict Role Boundaries**: The LLM never calculates, sums, converts, or estimates numbers. It only explains numbers pre-computed by our software.
-- **Robust Fallback**: If the API call fails, times out, returns 404, or if `LLM_API_KEY` is missing, `explain()` automatically falls back to `template_explanation(result_json)` and indicates the error type without crashing.
-- **Number Verification**: `check_numbers(text, result_json)` extracts every number from the explanation and verifies that it is supported by the calculation JSON (allowing rounding to identical precision, ignoring whole numbers 0 to 10). Any invented numbers are flagged with a warning in the UI.
+- **15-Second Timeout & Fixed Text Fallback**: The API call is wrapped in a 15-second timeout and try/except block. On any error, timeout, or empty response, `template_explanation(result_json)` is returned and flagged as "Fixed text used".
+- **Number Verification Guard**: If `check_numbers` detects unsupported numbers in the AI response, the AI text is withheld and replaced by `template_explanation(result_json)` with the warning *"AI text contained numbers that are not in the report, so a fixed text is shown"*.
+- **Retrofit-Name Guard**: Sentences suggesting or recommending upgrades (e.g. consider, install, add, recommend, upgrade, could, should) are validated against the report's retrofits list. Recommending unlisted retrofits triggers fixed text with the warning *"AI text suggested an upgrade that is not in the report, so a fixed text is shown"*.
+- **Template Explanation Integrity**: Template text reports electricity increases only when electricity saving is below zero (`< 0`), and retrofits with zero gas and zero electricity saving are excluded from benefits.
 
 ---
 

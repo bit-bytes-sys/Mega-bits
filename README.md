@@ -109,12 +109,14 @@ streamlit run app/streamlit_app.py
 
 ### AI Explanation
 
-- **Model & Configuration**: Uses Google Gemini (model `gemini-3.7-flash`, configured in a single constant in [`llm/explain.py`](llm/explain.py)).
-- **API Key Security**: Reads the API key strictly from the `LLM_API_KEY` environment variable; keys are never stored in code or files.
-- **On-Demand & Cached**: The explanation is generated only when the "Generate explanation" button is clicked in the Streamlit UI and is cached per property so repeated clicks do not re-call the API.
-- **Strict Grounding**: The AI only explains numbers that our code has already calculated; it never calculates, adds, converts, or estimates numbers itself.
-- **Robust Fallback**: If the API call fails, times out, returns an error (such as 404), or if `LLM_API_KEY` is missing, a fixed template explanation is automatically used and clearly labeled as a fallback.
-- **Verification via `check_numbers`**: The [`llm/check_numbers.py`](llm/check_numbers.py) utility scans the generated explanation and flags any number not grounded in the underlying calculation result JSON.
+- **Model & Configuration**: Uses Google Gemini (configured via the `LLM_MODEL` environment variable, defaulting to `gemini-3.8-flash` in a single constant in [`llm/explain.py`](llm/explain.py)).
+- **API Key Security**: Reads the API key strictly from the `LLM_API_KEY` environment variable; a `.env.example` template is provided and `.env` is ignored by `.gitignore`.
+- **On-Demand & Scenario-Aware Caching**: The explanation is generated on demand in the Streamlit UI. The cache key includes `property_id`, selected retrofits, and model name so modifying what-if selections never serves stale explanations.
+- **Strict Grounding**: The AI only explains numbers pre-computed by our code; it never calculates, adds, converts, or estimates figures itself.
+- **15-Second Timeout & Fixed Text Fallback**: The API call is wrapped in a 15-second timeout and try/except block. On any error, timeout, or empty response, `template_explanation(result_json)` is used and flagged as "Fixed text used".
+- **Verification via `check_numbers`**: If unsupported numbers appear in the AI text, fixed template text is shown with a warning (*"AI text contained numbers that are not in the report, so a fixed text is shown"*).
+- **Retrofit-Name Guard**: Sentences suggesting or recommending retrofits (e.g. consider, install, add, recommend, upgrade, could, should) cannot introduce unlisted retrofits. If violated, fixed text is shown with a warning (*"AI text suggested an upgrade that is not in the report, so a fixed text is shown"*).
+- **Template Explanation**: Strictly reports electricity increases only when savings are below zero (`< 0`) and never describes measures with zero gas and zero electricity saving as benefits.
 
 ### What-If Scenario Analysis
 

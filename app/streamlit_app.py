@@ -311,34 +311,45 @@ def main() -> None:
         if "explanations" not in st.session_state:
             st.session_state["explanations"] = {}
 
+        # Construct analysis payload reflecting selected retrofits and package
+        analysis_payload = dict(analysis)
+        analysis_payload["selected_retrofits"] = selected_retrofits
+        if selected_retrofits is not None:
+            analysis_payload["retrofits"] = [
+                r for r in retrofits if r.get("name") in selected_retrofits
+            ]
+            analysis_payload["package"] = whatif_pkg.get("package", package)
+            analysis_payload["value"] = whatif_pkg.get("value", value_obj)
+            analysis_payload["improvement_potential_pct"] = whatif_pkg.get(
+                "improvement_potential_pct", potential_pct
+            )
+
+        sess_cache_key = f"{selected_id}::{','.join(sorted(selected_retrofits))}"
+
         col_btn, _ = st.columns([2, 3])
         with col_btn:
             btn_clicked = st.button("Generate explanation", key=f"btn_explain_{selected_id}")
 
         if btn_clicked:
-            if selected_id not in st.session_state["explanations"]:
+            if sess_cache_key not in st.session_state["explanations"]:
                 with st.spinner("Generating explanation..."):
-                    st.session_state["explanations"][selected_id] = explain(analysis)
+                    st.session_state["explanations"][sess_cache_key] = explain(analysis_payload)
 
-        if selected_id in st.session_state["explanations"]:
-            explanation = st.session_state["explanations"][selected_id]
-            is_fallback = getattr(explanation, "is_fallback", False) or "[Fallback template" in str(explanation)
+        if sess_cache_key in st.session_state["explanations"]:
+            explanation = st.session_state["explanations"][sess_cache_key]
+            fixed_text_used = getattr(explanation, "fixed_text_used", False) or getattr(
+                explanation, "is_fallback", False
+            )
+            warn_msg = getattr(explanation, "warning", None)
 
-            if is_fallback:
-                err_detail = getattr(explanation, "error", None)
-                msg = f" (Reason: {err_detail})" if err_detail else ""
-                st.warning(f"⚠️ This explanation is using the fallback template{msg}.")
+            if fixed_text_used:
+                st.caption("Fixed text used")
+                if warn_msg:
+                    st.warning(f"⚠️ {warn_msg}")
                 st.markdown(str(explanation))
             else:
                 st.caption("AI-written explanation of our calculated numbers")
                 st.markdown(str(explanation))
-
-            # Verify numbers against calculated results
-            unsupported = check_numbers(str(explanation), analysis)
-            if unsupported:
-                st.warning(
-                    f"⚠️ Small warning: Unverified numbers found in explanation: {unsupported}"
-                )
         else:
             st.info("Click 'Generate explanation' above to produce a customer summary for this property.")
 
