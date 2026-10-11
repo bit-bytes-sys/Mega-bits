@@ -72,7 +72,7 @@ The table below compares the validation split performance of the baseline median
 
 ## Limits
 
-- Validation R2 is 0.9763 for gas and 0.9816 for electricity. This is high because all labels are generated from our own rules with limited noise, and energy_rating is itself derived from the same hidden efficiency index. The result shows the model recovered our generator's logic. It is not evidence of real-world accuracy. Planned improvement: add more noise and check against real data.
+- Validation R2 is 0.9758 for gas and 0.9846 for electricity. This is high because all labels are generated from our own rules with limited noise, and energy_rating is itself derived from the same hidden efficiency index. The result shows the model recovered our generator's logic. It is not evidence of real-world accuracy. Planned improvement: add more noise and check against real data.
 - The labels come from our own generator rules, so a good score shows the model learned our rules, not real-world accuracy.
 - All energy savings, consumption figures, and valuations are estimates, not guarantees.
 - Regional floor area pricing and heating efficiency factors are based on stylized benchmarks rather than empirical metered micro-climate distributions.

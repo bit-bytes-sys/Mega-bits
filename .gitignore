@@ -1,6 +1,7 @@
 .venv/
 *.pyc
-__pycahce__/
+__pycache__/
 outputs/analysis.jsonl
 outputs/ranking.csv
 outputs/
+.env

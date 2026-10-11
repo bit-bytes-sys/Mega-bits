@@ -17,6 +17,7 @@ import sys
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import matplotlib.ticker as ticker
 import numpy as np
 import pandas as pd
 import joblib
@@ -121,14 +122,18 @@ def make_plots(
     max_val = max(y_actual_val.max(), y_pred_val.max()) * 1.05
 
     fig, ax = plt.subplots(figsize=(8, 7), dpi=150)
-    ax.scatter(y_actual_val, y_pred_val, alpha=0.6, edgecolors="none", s=25, label="Validation homes (N = 230)")
+    ax.scatter(y_actual_val, y_pred_val, alpha=0.6, edgecolors="none", s=25, color="#1f77b4", label="Validation homes (N = 230)")
     ax.plot([min_val, max_val], [min_val, max_val], "--", color="black", linewidth=1.5, label="y = x (ideal)")
     ax.set_xlim(min_val, max_val)
     ax.set_ylim(min_val, max_val)
     ax.set_aspect("equal", adjustable="box")
-    ax.set_title("Predicted vs Actual Property Value on Validation Set (Synthetic Data)", fontsize=11, pad=10)
-    ax.set_xlabel("Actual value (GBP)", fontsize=10)
-    ax.set_ylabel("Predicted value (GBP)", fontsize=10)
+    ax.set_title("Predicted vs Actual Property Value on Validation Set (Synthetic Data)", fontsize=11, pad=10, color="black")
+    ax.set_xlabel("Actual value (GBP)", fontsize=10, color="black")
+    ax.set_ylabel("Predicted value (GBP)", fontsize=10, color="black")
+    currency_formatter = ticker.FuncFormatter(lambda x, pos: f"£{int(x):,}")
+    ax.xaxis.set_major_formatter(currency_formatter)
+    ax.yaxis.set_major_formatter(currency_formatter)
+    ax.tick_params(colors="black")
     ax.grid(True, linestyle=":", alpha=0.5)
     ax.legend(loc="upper left", frameon=True, fontsize=9)
     plt.tight_layout()
@@ -148,14 +153,15 @@ def make_plots(
     max_gas = max(y_actual_gas.max(), y_pred_gas.max()) * 1.05
 
     fig, ax = plt.subplots(figsize=(8, 7), dpi=150)
-    ax.scatter(y_actual_gas, y_pred_gas, alpha=0.6, edgecolors="none", s=25, label="Validation homes (N = 228)")
+    ax.scatter(y_actual_gas, y_pred_gas, alpha=0.6, edgecolors="none", s=25, color="#1f77b4", label="Validation homes (N = 228)")
     ax.plot([min_gas, max_gas], [min_gas, max_gas], "--", color="black", linewidth=1.5, label="y = x (ideal)")
     ax.set_xlim(min_gas, max_gas)
     ax.set_ylim(min_gas, max_gas)
     ax.set_aspect("equal", adjustable="box")
-    ax.set_title("Predicted vs Actual Annual Gas Consumption on Validation Set (Synthetic Data)", fontsize=11, pad=10)
-    ax.set_xlabel("Actual gas use (kWh per year)", fontsize=10)
-    ax.set_ylabel("Predicted gas use (kWh per year)", fontsize=10)
+    ax.set_title("Predicted vs Actual Annual Gas Consumption on Validation Set (Synthetic Data)", fontsize=11, pad=10, color="black")
+    ax.set_xlabel("Actual gas use (kWh per year)", fontsize=10, color="black")
+    ax.set_ylabel("Predicted gas use (kWh per year)", fontsize=10, color="black")
+    ax.tick_params(colors="black")
     ax.grid(True, linestyle=":", alpha=0.5)
     ax.legend(loc="upper left", frameon=True, fontsize=9)
     plt.tight_layout()
@@ -175,28 +181,31 @@ def make_plots(
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(8.5, 4.5), dpi=150)
 
     # Panel 1: Gas MAE
-    bars1 = ax1.bar(property_types, gas_maes, color="tab:blue", width=0.55)
-    ax1.set_title("Gas Consumption MAE by Property Type\n(Synthetic Data)", fontsize=10)
-    ax1.set_xlabel("Property type", fontsize=9)
-    ax1.set_ylabel("MAE (kWh per year)", fontsize=9)
+    bars1 = ax1.bar(property_types, gas_maes, color="#1f77b4", width=0.55)
+    ax1.set_title("Gas Consumption MAE by Property Type\n(Synthetic Data)", fontsize=10, color="black")
+    ax1.set_xlabel("Property type", fontsize=9, color="black")
+    ax1.set_ylabel("MAE (kWh per year)", fontsize=9, color="black")
+    ax1.tick_params(colors="black")
     ax1.grid(axis="y", linestyle=":", alpha=0.5)
     for bar in bars1:
         yval = bar.get_height()
-        ax1.text(bar.get_x() + bar.get_width() / 2.0, yval + 15, f"{yval:.1f}", ha="center", va="bottom", fontsize=8)
+        ax1.text(bar.get_x() + bar.get_width() / 2.0, yval + 15, f"{yval:.1f}", ha="center", va="bottom", fontsize=8, color="black")
     ax1.set_ylim(0, max(gas_maes) * 1.15)
 
-    # Panel 2: Value MAE
-    bars2 = ax2.bar(property_types, val_maes, color="tab:orange", width=0.55)
-    ax2.set_title("Property Value MAE by Property Type\n(Synthetic Data)", fontsize=10)
-    ax2.set_xlabel("Property type", fontsize=9)
-    ax2.set_ylabel("MAE (GBP)", fontsize=9)
+    # Panel 2: Value MAE (blue shade, no orange)
+    bars2 = ax2.bar(property_types, val_maes, color="#4a90e2", width=0.55)
+    ax2.set_title("Property Value MAE by Property Type\n(Synthetic Data)", fontsize=10, color="black")
+    ax2.set_xlabel("Property type", fontsize=9, color="black")
+    ax2.set_ylabel("MAE (GBP)", fontsize=9, color="black")
+    ax2.yaxis.set_major_formatter(ticker.FuncFormatter(lambda x, pos: f"£{int(x):,}"))
+    ax2.tick_params(colors="black")
     ax2.grid(axis="y", linestyle=":", alpha=0.5)
     for bar in bars2:
         yval = bar.get_height()
-        ax2.text(bar.get_x() + bar.get_width() / 2.0, yval + 300, f"£{yval:,.0f}", ha="center", va="bottom", fontsize=8)
+        ax2.text(bar.get_x() + bar.get_width() / 2.0, yval + 300, f"£{yval:,.0f}", ha="center", va="bottom", fontsize=8, color="black")
     ax2.set_ylim(0, max(val_maes) * 1.15)
 
-    fig.suptitle("Model MAE by Property Type on Validation Set (Synthetic Data)", fontsize=11)
+    fig.suptitle("Model MAE by Property Type on Validation Set (Synthetic Data)", fontsize=11, color="black")
     plt.tight_layout()
 
     out_plot3 = os.path.join(output_dir, "mae_by_property_type.png")
@@ -212,14 +221,15 @@ def make_plots(
     rev_importances = importances.iloc[::-1]
 
     fig, ax = plt.subplots(figsize=(8, 5), dpi=150)
-    bars = ax.barh(rev_importances.index, rev_importances.values, color="tab:blue", height=0.6)
-    ax.set_title("Top 10 Feature Importances for Value Model (Synthetic Data)", fontsize=11, pad=10)
-    ax.set_xlabel("Importance (split count)", fontsize=10)
-    ax.set_ylabel("Feature", fontsize=10)
+    bars = ax.barh(rev_importances.index, rev_importances.values, color="#1f77b4", height=0.6)
+    ax.set_title("Top 10 Feature Importances for Value Model (Synthetic Data)", fontsize=11, pad=10, color="black")
+    ax.set_xlabel("Importance (split count)", fontsize=10, color="black")
+    ax.set_ylabel("Feature", fontsize=10, color="black")
+    ax.tick_params(colors="black")
     ax.grid(axis="x", linestyle=":", alpha=0.5)
     for bar in bars:
         width = bar.get_width()
-        ax.text(width + 40, bar.get_y() + bar.get_height() / 2.0, f"{int(width):,}", ha="left", va="center", fontsize=8)
+        ax.text(width + 40, bar.get_y() + bar.get_height() / 2.0, f"{int(width):,}", ha="left", va="center", fontsize=8, color="black")
     ax.set_xlim(0, max(rev_importances.values) * 1.12)
     plt.tight_layout()
 
