@@ -1,0 +1,1619 @@
+[
+  {
+    "property_id": "PROP_11379",
+    "score": null,
+    "classification": "unavailable",
+    "components": [
+      {
+        "name": "Energy Efficiency",
+        "weight": 0.25,
+        "subscore": 45.0,
+        "contribution": 11.25
+      },
+      {
+        "name": "Energy Intensity",
+        "weight": 0.2,
+        "subscore": null,
+        "contribution": null
+      },
+      {
+        "name": "Insulation",
+        "weight": 0.15,
+        "subscore": null,
+        "contribution": null
+      },
+      {
+        "name": "Heating",
+        "weight": 0.15,
+        "subscore": 40.0,
+        "contribution": 6.0
+      },
+      {
+        "name": "Glazing",
+        "weight": 0.1,
+        "subscore": 70.0,
+        "contribution": 7.0
+      },
+      {
+        "name": "Renewable",
+        "weight": 0.1,
+        "subscore": 0.0,
+        "contribution": 0.0
+      },
+      {
+        "name": "Smart Controls",
+        "weight": 0.05,
+        "subscore": 0.0,
+        "contribution": 0.0
+      }
+    ],
+    "flags": [],
+    "improvement_potential_pct": null,
+    "retrofits": [],
+    "package": {
+      "elec_saving_kwh": 0.0,
+      "gas_saving_kwh": 0.0,
+      "carbon_saving_kg": 0.0
+    },
+    "value": null,
+    "warnings": [
+      "All savings and value figures are estimates, not guarantees.",
+      "Annual energy values or floor area missing; energy intensity unavailable.",
+      "Loft or wall insulation details missing; insulation component unavailable.",
+      "Final score unavailable due to missing component data.",
+      "Not enough energy data to simulate retrofits; annual consumption figures are missing.",
+      "Improvement potential is unavailable; value uplift cannot be estimated."
+    ],
+    "case_type": "missing_energy_data"
+  },
+  {
+    "property_id": "PROP_10400",
+    "score": null,
+    "classification": "unavailable",
+    "components": [
+      {
+        "name": "Energy Efficiency",
+        "weight": 0.25,
+        "subscore": 70.0,
+        "contribution": 17.5
+      },
+      {
+        "name": "Energy Intensity",
+        "weight": 0.2,
+        "subscore": null,
+        "contribution": null
+      },
+      {
+        "name": "Insulation",
+        "weight": 0.15,
+        "subscore": 55.0,
+        "contribution": 8.25
+      },
+      {
+        "name": "Heating",
+        "weight": 0.15,
+        "subscore": 65.0,
+        "contribution": 9.75
+      },
+      {
+        "name": "Glazing",
+        "weight": 0.1,
+        "subscore": 70.0,
+        "contribution": 7.0
+      },
+      {
+        "name": "Renewable",
+        "weight": 0.1,
+        "subscore": 82.01,
+        "contribution": 8.2
+      },
+      {
+        "name": "Smart Controls",
+        "weight": 0.05,
+        "subscore": 100.0,
+        "contribution": 5.0
+      }
+    ],
+    "flags": [],
+    "improvement_potential_pct": null,
+    "retrofits": [],
+    "package": {
+      "elec_saving_kwh": 0.0,
+      "gas_saving_kwh": 0.0,
+      "carbon_saving_kg": 0.0
+    },
+    "value": null,
+    "warnings": [
+      "All savings and value figures are estimates, not guarantees.",
+      "Annual energy values or floor area missing; energy intensity unavailable.",
+      "Final score unavailable due to missing component data.",
+      "Not enough energy data to simulate retrofits; annual consumption figures are missing.",
+      "Improvement potential is unavailable; value uplift cannot be estimated."
+    ],
+    "case_type": "missing_energy_data"
+  },
+  {
+    "property_id": "PROP_10152",
+    "score": null,
+    "classification": "unavailable",
+    "components": [
+      {
+        "name": "Energy Efficiency",
+        "weight": 0.25,
+        "subscore": 85.0,
+        "contribution": 21.25
+      },
+      {
+        "name": "Energy Intensity",
+        "weight": 0.2,
+        "subscore": null,
+        "contribution": null
+      },
+      {
+        "name": "Insulation",
+        "weight": 0.15,
+        "subscore": null,
+        "contribution": null
+      },
+      {
+        "name": "Heating",
+        "weight": 0.15,
+        "subscore": 65.0,
+        "contribution": 9.75
+      },
+      {
+        "name": "Glazing",
+        "weight": 0.1,
+        "subscore": 95.0,
+        "contribution": 9.5
+      },
+      {
+        "name": "Renewable",
+        "weight": 0.1,
+        "subscore": 0.0,
+        "contribution": 0.0
+      },
+      {
+        "name": "Smart Controls",
+        "weight": 0.05,
+        "subscore": 60.0,
+        "contribution": 3.0
+      }
+    ],
+    "flags": [],
+    "improvement_potential_pct": null,
+    "retrofits": [],
+    "package": {
+      "elec_saving_kwh": 0.0,
+      "gas_saving_kwh": 0.0,
+      "carbon_saving_kg": 0.0
+    },
+    "value": null,
+    "warnings": [
+      "All savings and value figures are estimates, not guarantees.",
+      "Annual energy values or floor area missing; energy intensity unavailable.",
+      "Loft or wall insulation details missing; insulation component unavailable.",
+      "Final score unavailable due to missing component data.",
+      "Not enough energy data to simulate retrofits; annual consumption figures are missing.",
+      "Improvement potential is unavailable; value uplift cannot be estimated."
+    ],
+    "case_type": "missing_energy_data"
+  },
+  {
+    "property_id": "PROP_10702",
+    "score": 96,
+    "classification": "Highly efficient",
+    "components": [
+      {
+        "name": "Energy Efficiency",
+        "weight": 0.25,
+        "subscore": 100.0,
+        "contribution": 25.0
+      },
+      {
+        "name": "Energy Intensity",
+        "weight": 0.2,
+        "subscore": 100.0,
+        "contribution": 20.0
+      },
+      {
+        "name": "Insulation",
+        "weight": 0.15,
+        "subscore": 95.0,
+        "contribution": 14.25
+      },
+      {
+        "name": "Heating",
+        "weight": 0.15,
+        "subscore": 95.0,
+        "contribution": 14.25
+      },
+      {
+        "name": "Glazing",
+        "weight": 0.1,
+        "subscore": 70.0,
+        "contribution": 7.0
+      },
+      {
+        "name": "Renewable",
+        "weight": 0.1,
+        "subscore": 100.0,
+        "contribution": 10.0
+      },
+      {
+        "name": "Smart Controls",
+        "weight": 0.05,
+        "subscore": 100.0,
+        "contribution": 5.0
+      }
+    ],
+    "flags": [],
+    "improvement_potential_pct": 0.0,
+    "retrofits": [],
+    "package": {
+      "elec_saving_kwh": 0.0,
+      "gas_saving_kwh": 0.0,
+      "carbon_saving_kg": 0.0
+    },
+    "value": {
+      "low": 135832.04,
+      "high": 135832.04,
+      "label": "Indicative estimate, not a guarantee"
+    },
+    "warnings": [
+      "All savings and value figures are estimates, not guarantees.",
+      "Value uplift is a single average figure from the source, so low and high are the same; treat it as an indicative estimate"
+    ],
+    "case_type": "heat_pump"
+  },
+  {
+    "property_id": "PROP_10641",
+    "score": 88,
+    "classification": "Highly efficient",
+    "components": [
+      {
+        "name": "Energy Efficiency",
+        "weight": 0.25,
+        "subscore": 100.0,
+        "contribution": 25.0
+      },
+      {
+        "name": "Energy Intensity",
+        "weight": 0.2,
+        "subscore": 100.0,
+        "contribution": 20.0
+      },
+      {
+        "name": "Insulation",
+        "weight": 0.15,
+        "subscore": 95.0,
+        "contribution": 14.25
+      },
+      {
+        "name": "Heating",
+        "weight": 0.15,
+        "subscore": 95.0,
+        "contribution": 14.25
+      },
+      {
+        "name": "Glazing",
+        "weight": 0.1,
+        "subscore": 95.0,
+        "contribution": 9.5
+      },
+      {
+        "name": "Renewable",
+        "weight": 0.1,
+        "subscore": 0.0,
+        "contribution": 0.0
+      },
+      {
+        "name": "Smart Controls",
+        "weight": 0.05,
+        "subscore": 100.0,
+        "contribution": 5.0
+      }
+    ],
+    "flags": [],
+    "improvement_potential_pct": 0.0,
+    "retrofits": [],
+    "package": {
+      "elec_saving_kwh": 0.0,
+      "gas_saving_kwh": 0.0,
+      "carbon_saving_kg": 0.0
+    },
+    "value": {
+      "low": 165550.6,
+      "high": 165550.6,
+      "label": "Indicative estimate, not a guarantee"
+    },
+    "warnings": [
+      "All savings and value figures are estimates, not guarantees.",
+      "Value uplift is a single average figure from the source, so low and high are the same; treat it as an indicative estimate"
+    ],
+    "case_type": "heat_pump"
+  },
+  {
+    "property_id": "PROP_10581",
+    "score": 87,
+    "classification": "Highly efficient",
+    "components": [
+      {
+        "name": "Energy Efficiency",
+        "weight": 0.25,
+        "subscore": 100.0,
+        "contribution": 25.0
+      },
+      {
+        "name": "Energy Intensity",
+        "weight": 0.2,
+        "subscore": 100.0,
+        "contribution": 20.0
+      },
+      {
+        "name": "Insulation",
+        "weight": 0.15,
+        "subscore": 95.0,
+        "contribution": 14.25
+      },
+      {
+        "name": "Heating",
+        "weight": 0.15,
+        "subscore": 95.0,
+        "contribution": 14.25
+      },
+      {
+        "name": "Glazing",
+        "weight": 0.1,
+        "subscore": 95.0,
+        "contribution": 9.5
+      },
+      {
+        "name": "Renewable",
+        "weight": 0.1,
+        "subscore": 40.73,
+        "contribution": 4.07
+      },
+      {
+        "name": "Smart Controls",
+        "weight": 0.05,
+        "subscore": 0.0,
+        "contribution": 0.0
+      }
+    ],
+    "flags": [],
+    "improvement_potential_pct": 0.0,
+    "retrofits": [
+      {
+        "name": "Smart Thermostat",
+        "suitability": "Low",
+        "reason": "Home lacks smart controls; installing a smart thermostat optimizes heating schedules and temperature.",
+        "elec_saving_kwh": 0.0,
+        "gas_saving_kwh": 0.0
+      }
+    ],
+    "package": {
+      "elec_saving_kwh": 0.0,
+      "gas_saving_kwh": 0.0,
+      "carbon_saving_kg": 0.0
+    },
+    "value": {
+      "low": 594606.0,
+      "high": 594606.0,
+      "label": "Indicative estimate, not a guarantee"
+    },
+    "warnings": [
+      "All savings and value figures are estimates, not guarantees.",
+      "Value uplift is a single average figure from the source, so low and high are the same; treat it as an indicative estimate"
+    ],
+    "case_type": "heat_pump"
+  },
+  {
+    "property_id": "PROP_10234",
+    "score": null,
+    "classification": "unavailable",
+    "components": [
+      {
+        "name": "Energy Efficiency",
+        "weight": 0.25,
+        "subscore": 45.0,
+        "contribution": 11.25
+      },
+      {
+        "name": "Energy Intensity",
+        "weight": 0.2,
+        "subscore": 71.71,
+        "contribution": 14.34
+      },
+      {
+        "name": "Insulation",
+        "weight": 0.15,
+        "subscore": 20.0,
+        "contribution": 3.0
+      },
+      {
+        "name": "Heating",
+        "weight": 0.15,
+        "subscore": 65.0,
+        "contribution": 9.75
+      },
+      {
+        "name": "Glazing",
+        "weight": 0.1,
+        "subscore": 30.0,
+        "contribution": 3.0
+      },
+      {
+        "name": "Renewable",
+        "weight": 0.1,
+        "subscore": 0.0,
+        "contribution": 0.0
+      },
+      {
+        "name": "Smart Controls",
+        "weight": 0.05,
+        "subscore": null,
+        "contribution": null
+      }
+    ],
+    "flags": [],
+    "improvement_potential_pct": 48.8,
+    "retrofits": [
+      {
+        "name": "Loft Insulation Top-up",
+        "suitability": "Medium",
+        "reason": "Existing loft insulation is none; topping up reduces space heat loss by 15%.",
+        "elec_saving_kwh": 0.0,
+        "gas_saving_kwh": 1680.0
+      },
+      {
+        "name": "Double Glazing",
+        "suitability": "Medium",
+        "reason": "Existing windows are single glazed; double glazing reduces window heat conduction.",
+        "elec_saving_kwh": 0.0,
+        "gas_saving_kwh": 952.0
+      },
+      {
+        "name": "Smart Thermostat",
+        "suitability": "Low",
+        "reason": "Home lacks smart controls; installing a smart thermostat optimizes heating schedules and temperature.",
+        "elec_saving_kwh": 0.0,
+        "gas_saving_kwh": 642.6
+      },
+      {
+        "name": "Air Source Heat Pump",
+        "suitability": "Medium",
+        "reason": "Replaces modern gas boiler with an efficient heat pump (COP 2.8); eliminates space heating gas while increasing electricity demand; suitability lowered to Medium because wall insulation is none.",
+        "elec_saving_kwh": -2547.4,
+        "gas_saving_kwh": 7925.3
+      }
+    ],
+    "package": {
+      "elec_saving_kwh": -2547.4,
+      "gas_saving_kwh": 11199.9,
+      "carbon_saving_kg": 1708.2
+    },
+    "value": {
+      "low": 283686.49,
+      "high": 283686.49,
+      "label": "Indicative estimate, not a guarantee"
+    },
+    "warnings": [
+      "All savings and value figures are estimates, not guarantees.",
+      "Smart controls missing or invalid; controls component unavailable.",
+      "Final score unavailable due to missing component data.",
+      "Value uplift is a single average figure from the source, so low and high are the same; treat it as an indicative estimate"
+    ],
+    "case_type": "unsuitable_roof"
+  },
+  {
+    "property_id": "PROP_11319",
+    "score": 61,
+    "classification": "Moderate",
+    "components": [
+      {
+        "name": "Energy Efficiency",
+        "weight": 0.25,
+        "subscore": 70.0,
+        "contribution": 17.5
+      },
+      {
+        "name": "Energy Intensity",
+        "weight": 0.2,
+        "subscore": 76.9,
+        "contribution": 15.38
+      },
+      {
+        "name": "Insulation",
+        "weight": 0.15,
+        "subscore": 55.0,
+        "contribution": 8.25
+      },
+      {
+        "name": "Heating",
+        "weight": 0.15,
+        "subscore": 65.0,
+        "contribution": 9.75
+      },
+      {
+        "name": "Glazing",
+        "weight": 0.1,
+        "subscore": 70.0,
+        "contribution": 7.0
+      },
+      {
+        "name": "Renewable",
+        "weight": 0.1,
+        "subscore": 0.0,
+        "contribution": 0.0
+      },
+      {
+        "name": "Smart Controls",
+        "weight": 0.05,
+        "subscore": 60.0,
+        "contribution": 3.0
+      }
+    ],
+    "flags": [],
+    "improvement_potential_pct": 42.2,
+    "retrofits": [
+      {
+        "name": "Loft Insulation Top-up",
+        "suitability": "Medium",
+        "reason": "Existing loft insulation is partial; topping up reduces space heat loss by 8%.",
+        "elec_saving_kwh": 0.0,
+        "gas_saving_kwh": 394.5
+      },
+      {
+        "name": "Air Source Heat Pump",
+        "suitability": "High",
+        "reason": "Replaces modern gas boiler with an efficient heat pump (COP 2.8); eliminates space heating gas while increasing electricity demand.",
+        "elec_saving_kwh": -1458.4,
+        "gas_saving_kwh": 4537.2
+      }
+    ],
+    "package": {
+      "elec_saving_kwh": -1458.4,
+      "gas_saving_kwh": 4931.7,
+      "carbon_saving_kg": 708.1
+    },
+    "value": {
+      "low": 130691.42,
+      "high": 130691.42,
+      "label": "Indicative estimate, not a guarantee"
+    },
+    "warnings": [
+      "All savings and value figures are estimates, not guarantees.",
+      "Value uplift is a single average figure from the source, so low and high are the same; treat it as an indicative estimate"
+    ],
+    "case_type": "unsuitable_roof"
+  },
+  {
+    "property_id": "PROP_10172",
+    "score": 55,
+    "classification": "Moderate",
+    "components": [
+      {
+        "name": "Energy Efficiency",
+        "weight": 0.25,
+        "subscore": 58.0,
+        "contribution": 14.5
+      },
+      {
+        "name": "Energy Intensity",
+        "weight": 0.2,
+        "subscore": 76.94,
+        "contribution": 15.39
+      },
+      {
+        "name": "Insulation",
+        "weight": 0.15,
+        "subscore": 37.5,
+        "contribution": 5.62
+      },
+      {
+        "name": "Heating",
+        "weight": 0.15,
+        "subscore": 65.0,
+        "contribution": 9.75
+      },
+      {
+        "name": "Glazing",
+        "weight": 0.1,
+        "subscore": 70.0,
+        "contribution": 7.0
+      },
+      {
+        "name": "Renewable",
+        "weight": 0.1,
+        "subscore": 0.0,
+        "contribution": 0.0
+      },
+      {
+        "name": "Smart Controls",
+        "weight": 0.05,
+        "subscore": 60.0,
+        "contribution": 3.0
+      }
+    ],
+    "flags": [],
+    "improvement_potential_pct": 42.8,
+    "retrofits": [
+      {
+        "name": "Loft Insulation Top-up",
+        "suitability": "Medium",
+        "reason": "Existing loft insulation is partial; topping up reduces space heat loss by 8%.",
+        "elec_saving_kwh": 0.0,
+        "gas_saving_kwh": 755.3
+      },
+      {
+        "name": "Air Source Heat Pump",
+        "suitability": "Medium",
+        "reason": "Replaces modern gas boiler with an efficient heat pump (COP 2.8); eliminates space heating gas while increasing electricity demand; suitability lowered to Medium because wall insulation is none.",
+        "elec_saving_kwh": -2791.9,
+        "gas_saving_kwh": 8686.1
+      }
+    ],
+    "package": {
+      "elec_saving_kwh": -2791.9,
+      "gas_saving_kwh": 9441.4,
+      "carbon_saving_kg": 1355.6
+    },
+    "value": {
+      "low": 415162.39,
+      "high": 415162.39,
+      "label": "Indicative estimate, not a guarantee"
+    },
+    "warnings": [
+      "All savings and value figures are estimates, not guarantees.",
+      "Value uplift is a single average figure from the source, so low and high are the same; treat it as an indicative estimate"
+    ],
+    "case_type": "unsuitable_roof"
+  },
+  {
+    "property_id": "PROP_10043",
+    "score": 83,
+    "classification": "Highly efficient",
+    "components": [
+      {
+        "name": "Energy Efficiency",
+        "weight": 0.25,
+        "subscore": 85.0,
+        "contribution": 21.25
+      },
+      {
+        "name": "Energy Intensity",
+        "weight": 0.2,
+        "subscore": 95.97,
+        "contribution": 19.19
+      },
+      {
+        "name": "Insulation",
+        "weight": 0.15,
+        "subscore": 75.0,
+        "contribution": 11.25
+      },
+      {
+        "name": "Heating",
+        "weight": 0.15,
+        "subscore": 65.0,
+        "contribution": 9.75
+      },
+      {
+        "name": "Glazing",
+        "weight": 0.1,
+        "subscore": 70.0,
+        "contribution": 7.0
+      },
+      {
+        "name": "Renewable",
+        "weight": 0.1,
+        "subscore": 100.0,
+        "contribution": 10.0
+      },
+      {
+        "name": "Smart Controls",
+        "weight": 0.05,
+        "subscore": 100.0,
+        "contribution": 5.0
+      }
+    ],
+    "flags": [],
+    "improvement_potential_pct": 44.4,
+    "retrofits": [
+      {
+        "name": "Air Source Heat Pump",
+        "suitability": "High",
+        "reason": "Replaces modern gas boiler with an efficient heat pump (COP 2.8); eliminates space heating gas while increasing electricity demand.",
+        "elec_saving_kwh": -1737.5,
+        "gas_saving_kwh": 5405.7
+      }
+    ],
+    "package": {
+      "elec_saving_kwh": -1737.5,
+      "gas_saving_kwh": 5405.7,
+      "carbon_saving_kg": 758.0
+    },
+    "value": {
+      "low": 596008.13,
+      "high": 596008.13,
+      "label": "Indicative estimate, not a guarantee"
+    },
+    "warnings": [
+      "All savings and value figures are estimates, not guarantees.",
+      "Value uplift is a single average figure from the source, so low and high are the same; treat it as an indicative estimate"
+    ],
+    "case_type": "good_or_highly_efficient"
+  },
+  {
+    "property_id": "PROP_10004",
+    "score": 87,
+    "classification": "Highly efficient",
+    "components": [
+      {
+        "name": "Energy Efficiency",
+        "weight": 0.25,
+        "subscore": 100.0,
+        "contribution": 25.0
+      },
+      {
+        "name": "Energy Intensity",
+        "weight": 0.2,
+        "subscore": 87.69,
+        "contribution": 17.54
+      },
+      {
+        "name": "Insulation",
+        "weight": 0.15,
+        "subscore": 95.0,
+        "contribution": 14.25
+      },
+      {
+        "name": "Heating",
+        "weight": 0.15,
+        "subscore": 65.0,
+        "contribution": 9.75
+      },
+      {
+        "name": "Glazing",
+        "weight": 0.1,
+        "subscore": 70.0,
+        "contribution": 7.0
+      },
+      {
+        "name": "Renewable",
+        "weight": 0.1,
+        "subscore": 100.0,
+        "contribution": 10.0
+      },
+      {
+        "name": "Smart Controls",
+        "weight": 0.05,
+        "subscore": 60.0,
+        "contribution": 3.0
+      }
+    ],
+    "flags": [],
+    "improvement_potential_pct": 45.8,
+    "retrofits": [
+      {
+        "name": "Air Source Heat Pump",
+        "suitability": "High",
+        "reason": "Replaces modern gas boiler with an efficient heat pump (COP 2.8); eliminates space heating gas while increasing electricity demand.",
+        "elec_saving_kwh": -1014.0,
+        "gas_saving_kwh": 3154.6
+      }
+    ],
+    "package": {
+      "elec_saving_kwh": -1014.0,
+      "gas_saving_kwh": 3154.6,
+      "carbon_saving_kg": 442.3
+    },
+    "value": {
+      "low": 97813.97,
+      "high": 97813.97,
+      "label": "Indicative estimate, not a guarantee"
+    },
+    "warnings": [
+      "All savings and value figures are estimates, not guarantees.",
+      "Value uplift is a single average figure from the source, so low and high are the same; treat it as an indicative estimate"
+    ],
+    "case_type": "good_or_highly_efficient"
+  },
+  {
+    "property_id": "PROP_10031",
+    "score": 70,
+    "classification": "Good",
+    "components": [
+      {
+        "name": "Energy Efficiency",
+        "weight": 0.25,
+        "subscore": 85.0,
+        "contribution": 21.25
+      },
+      {
+        "name": "Energy Intensity",
+        "weight": 0.2,
+        "subscore": 90.33,
+        "contribution": 18.07
+      },
+      {
+        "name": "Insulation",
+        "weight": 0.15,
+        "subscore": 95.0,
+        "contribution": 14.25
+      },
+      {
+        "name": "Heating",
+        "weight": 0.15,
+        "subscore": 65.0,
+        "contribution": 9.75
+      },
+      {
+        "name": "Glazing",
+        "weight": 0.1,
+        "subscore": 70.0,
+        "contribution": 7.0
+      },
+      {
+        "name": "Renewable",
+        "weight": 0.1,
+        "subscore": 0.0,
+        "contribution": 0.0
+      },
+      {
+        "name": "Smart Controls",
+        "weight": 0.05,
+        "subscore": 0.0,
+        "contribution": 0.0
+      }
+    ],
+    "flags": [],
+    "improvement_potential_pct": 50.8,
+    "retrofits": [
+      {
+        "name": "Smart Thermostat",
+        "suitability": "Medium",
+        "reason": "Home lacks smart controls; installing a smart thermostat optimizes heating schedules and temperature.",
+        "elec_saving_kwh": 0.0,
+        "gas_saving_kwh": 357.5
+      },
+      {
+        "name": "Air Source Heat Pump",
+        "suitability": "High",
+        "reason": "Replaces modern gas boiler with an efficient heat pump (COP 2.8); eliminates space heating gas while increasing electricity demand.",
+        "elec_saving_kwh": -1417.4,
+        "gas_saving_kwh": 4409.7
+      },
+      {
+        "name": "Solar PV (3.0 kWp)",
+        "suitability": "High",
+        "reason": "Roof is suitable for solar with no existing panels; installing 3.0 kWp system generates ~2519 kWh/year with 40% self-consumed.",
+        "elec_saving_kwh": 1007.8,
+        "gas_saving_kwh": 0.0
+      }
+    ],
+    "package": {
+      "elec_saving_kwh": -409.6,
+      "gas_saving_kwh": 4767.2,
+      "carbon_saving_kg": 815.5
+    },
+    "value": {
+      "low": 511727.34,
+      "high": 511727.34,
+      "label": "Indicative estimate, not a guarantee"
+    },
+    "warnings": [
+      "All savings and value figures are estimates, not guarantees.",
+      "Value uplift is a single average figure from the source, so low and high are the same; treat it as an indicative estimate"
+    ],
+    "case_type": "good_or_highly_efficient"
+  },
+  {
+    "property_id": "PROP_10005",
+    "score": 63,
+    "classification": "Moderate",
+    "components": [
+      {
+        "name": "Energy Efficiency",
+        "weight": 0.25,
+        "subscore": 70.0,
+        "contribution": 17.5
+      },
+      {
+        "name": "Energy Intensity",
+        "weight": 0.2,
+        "subscore": 80.47,
+        "contribution": 16.09
+      },
+      {
+        "name": "Insulation",
+        "weight": 0.15,
+        "subscore": 75.0,
+        "contribution": 11.25
+      },
+      {
+        "name": "Heating",
+        "weight": 0.15,
+        "subscore": 40.0,
+        "contribution": 6.0
+      },
+      {
+        "name": "Glazing",
+        "weight": 0.1,
+        "subscore": 70.0,
+        "contribution": 7.0
+      },
+      {
+        "name": "Renewable",
+        "weight": 0.1,
+        "subscore": 0.0,
+        "contribution": 0.0
+      },
+      {
+        "name": "Smart Controls",
+        "weight": 0.05,
+        "subscore": 100.0,
+        "contribution": 5.0
+      }
+    ],
+    "flags": [],
+    "improvement_potential_pct": 53.1,
+    "retrofits": [
+      {
+        "name": "Air Source Heat Pump",
+        "suitability": "High",
+        "reason": "Replaces ageing gas boiler with an efficient heat pump (COP 2.8); eliminates space heating gas while increasing electricity demand.",
+        "elec_saving_kwh": -1791.8,
+        "gas_saving_kwh": 6689.5
+      },
+      {
+        "name": "Solar PV (2.9 kWp)",
+        "suitability": "Medium",
+        "reason": "Roof is suitable for solar with no existing panels; installing 2.9 kWp system generates ~2475 kWh/year with 40% self-consumed.",
+        "elec_saving_kwh": 990.1,
+        "gas_saving_kwh": 0.0
+      }
+    ],
+    "package": {
+      "elec_saving_kwh": -801.8,
+      "gas_saving_kwh": 6689.5,
+      "carbon_saving_kg": 1114.6
+    },
+    "value": {
+      "low": 313265.45,
+      "high": 313265.45,
+      "label": "Indicative estimate, not a guarantee"
+    },
+    "warnings": [
+      "All savings and value figures are estimates, not guarantees.",
+      "Value uplift is a single average figure from the source, so low and high are the same; treat it as an indicative estimate"
+    ],
+    "case_type": "normal"
+  },
+  {
+    "property_id": "PROP_10003",
+    "score": 62,
+    "classification": "Moderate",
+    "components": [
+      {
+        "name": "Energy Efficiency",
+        "weight": 0.25,
+        "subscore": 58.0,
+        "contribution": 14.5
+      },
+      {
+        "name": "Energy Intensity",
+        "weight": 0.2,
+        "subscore": 82.74,
+        "contribution": 16.55
+      },
+      {
+        "name": "Insulation",
+        "weight": 0.15,
+        "subscore": 55.0,
+        "contribution": 8.25
+      },
+      {
+        "name": "Heating",
+        "weight": 0.15,
+        "subscore": 65.0,
+        "contribution": 9.75
+      },
+      {
+        "name": "Glazing",
+        "weight": 0.1,
+        "subscore": 30.0,
+        "contribution": 3.0
+      },
+      {
+        "name": "Renewable",
+        "weight": 0.1,
+        "subscore": 49.62,
+        "contribution": 4.96
+      },
+      {
+        "name": "Smart Controls",
+        "weight": 0.05,
+        "subscore": 100.0,
+        "contribution": 5.0
+      }
+    ],
+    "flags": [],
+    "improvement_potential_pct": 48.7,
+    "retrofits": [
+      {
+        "name": "Loft Insulation Top-up",
+        "suitability": "Medium",
+        "reason": "Existing loft insulation is partial; topping up reduces space heat loss by 8%.",
+        "elec_saving_kwh": 0.0,
+        "gas_saving_kwh": 1116.3
+      },
+      {
+        "name": "Double Glazing",
+        "suitability": "Medium",
+        "reason": "Existing windows are single glazed; double glazing reduces window heat conduction.",
+        "elec_saving_kwh": 0.0,
+        "gas_saving_kwh": 1283.7
+      },
+      {
+        "name": "Air Source Heat Pump",
+        "suitability": "High",
+        "reason": "Replaces modern gas boiler with an efficient heat pump (COP 2.8); eliminates space heating gas while increasing electricity demand.",
+        "elec_saving_kwh": -3713.6,
+        "gas_saving_kwh": 11553.5
+      }
+    ],
+    "package": {
+      "elec_saving_kwh": -3713.6,
+      "gas_saving_kwh": 13953.4,
+      "carbon_saving_kg": 2057.5
+    },
+    "value": {
+      "low": 438050.07,
+      "high": 438050.07,
+      "label": "Indicative estimate, not a guarantee"
+    },
+    "warnings": [
+      "All savings and value figures are estimates, not guarantees.",
+      "Value uplift is a single average figure from the source, so low and high are the same; treat it as an indicative estimate"
+    ],
+    "case_type": "normal"
+  },
+  {
+    "property_id": "PROP_10011",
+    "score": 47,
+    "classification": "Poor",
+    "components": [
+      {
+        "name": "Energy Efficiency",
+        "weight": 0.25,
+        "subscore": 45.0,
+        "contribution": 11.25
+      },
+      {
+        "name": "Energy Intensity",
+        "weight": 0.2,
+        "subscore": 68.21,
+        "contribution": 13.64
+      },
+      {
+        "name": "Insulation",
+        "weight": 0.15,
+        "subscore": 37.5,
+        "contribution": 5.62
+      },
+      {
+        "name": "Heating",
+        "weight": 0.15,
+        "subscore": 40.0,
+        "contribution": 6.0
+      },
+      {
+        "name": "Glazing",
+        "weight": 0.1,
+        "subscore": 70.0,
+        "contribution": 7.0
+      },
+      {
+        "name": "Renewable",
+        "weight": 0.1,
+        "subscore": 0.0,
+        "contribution": 0.0
+      },
+      {
+        "name": "Smart Controls",
+        "weight": 0.05,
+        "subscore": 60.0,
+        "contribution": 3.0
+      }
+    ],
+    "flags": [
+      "poor insulation",
+      "old heating",
+      "no renewable generation"
+    ],
+    "improvement_potential_pct": 55.7,
+    "retrofits": [
+      {
+        "name": "Loft Insulation Top-up",
+        "suitability": "Medium",
+        "reason": "Existing loft insulation is partial; topping up reduces space heat loss by 8%.",
+        "elec_saving_kwh": 0.0,
+        "gas_saving_kwh": 858.6
+      },
+      {
+        "name": "Air Source Heat Pump",
+        "suitability": "Medium",
+        "reason": "Replaces ageing gas boiler with an efficient heat pump (COP 2.8); eliminates space heating gas while increasing electricity demand; suitability lowered to Medium because wall insulation is none.",
+        "elec_saving_kwh": -2644.7,
+        "gas_saving_kwh": 9873.4
+      },
+      {
+        "name": "Solar PV (3.4 kWp)",
+        "suitability": "Medium",
+        "reason": "Roof is suitable for solar with no existing panels; installing 3.4 kWp system generates ~2853 kWh/year with 40% self-consumed.",
+        "elec_saving_kwh": 1141.0,
+        "gas_saving_kwh": 0.0
+      }
+    ],
+    "package": {
+      "elec_saving_kwh": -1503.6,
+      "gas_saving_kwh": 10732.0,
+      "carbon_saving_kg": 1759.6
+    },
+    "value": {
+      "low": 220237.75,
+      "high": 220237.75,
+      "label": "Indicative estimate, not a guarantee"
+    },
+    "warnings": [
+      "All savings and value figures are estimates, not guarantees.",
+      "Value uplift is a single average figure from the source, so low and high are the same; treat it as an indicative estimate"
+    ],
+    "case_type": "normal"
+  },
+  {
+    "property_id": "PROP_10044",
+    "score": 59,
+    "classification": "Moderate",
+    "components": [
+      {
+        "name": "Energy Efficiency",
+        "weight": 0.25,
+        "subscore": 58.0,
+        "contribution": 14.5
+      },
+      {
+        "name": "Energy Intensity",
+        "weight": 0.2,
+        "subscore": 68.11,
+        "contribution": 13.62
+      },
+      {
+        "name": "Insulation",
+        "weight": 0.15,
+        "subscore": 55.0,
+        "contribution": 8.25
+      },
+      {
+        "name": "Heating",
+        "weight": 0.15,
+        "subscore": 65.0,
+        "contribution": 9.75
+      },
+      {
+        "name": "Glazing",
+        "weight": 0.1,
+        "subscore": 30.0,
+        "contribution": 3.0
+      },
+      {
+        "name": "Renewable",
+        "weight": 0.1,
+        "subscore": 100.0,
+        "contribution": 10.0
+      },
+      {
+        "name": "Smart Controls",
+        "weight": 0.05,
+        "subscore": 0.0,
+        "contribution": 0.0
+      }
+    ],
+    "flags": [],
+    "improvement_potential_pct": 51.3,
+    "retrofits": [
+      {
+        "name": "Loft Insulation Top-up",
+        "suitability": "Medium",
+        "reason": "Existing loft insulation is partial; topping up reduces space heat loss by 8%.",
+        "elec_saving_kwh": 0.0,
+        "gas_saving_kwh": 373.2
+      },
+      {
+        "name": "Double Glazing",
+        "suitability": "Medium",
+        "reason": "Existing windows are single glazed; double glazing reduces window heat conduction.",
+        "elec_saving_kwh": 0.0,
+        "gas_saving_kwh": 429.2
+      },
+      {
+        "name": "Smart Thermostat",
+        "suitability": "Medium",
+        "reason": "Home lacks smart controls; installing a smart thermostat optimizes heating schedules and temperature.",
+        "elec_saving_kwh": 0.0,
+        "gas_saving_kwh": 289.7
+      },
+      {
+        "name": "Air Source Heat Pump",
+        "suitability": "High",
+        "reason": "Replaces modern gas boiler with an efficient heat pump (COP 2.8); eliminates space heating gas while increasing electricity demand.",
+        "elec_saving_kwh": -1148.4,
+        "gas_saving_kwh": 3572.8
+      }
+    ],
+    "package": {
+      "elec_saving_kwh": -1148.4,
+      "gas_saving_kwh": 4664.9,
+      "carbon_saving_kg": 700.1
+    },
+    "value": {
+      "low": 83031.65,
+      "high": 83031.65,
+      "label": "Indicative estimate, not a guarantee"
+    },
+    "warnings": [
+      "All savings and value figures are estimates, not guarantees.",
+      "Value uplift is a single average figure from the source, so low and high are the same; treat it as an indicative estimate"
+    ],
+    "case_type": "normal"
+  },
+  {
+    "property_id": "PROP_10045",
+    "score": 48,
+    "classification": "Poor",
+    "components": [
+      {
+        "name": "Energy Efficiency",
+        "weight": 0.25,
+        "subscore": 45.0,
+        "contribution": 11.25
+      },
+      {
+        "name": "Energy Intensity",
+        "weight": 0.2,
+        "subscore": 52.98,
+        "contribution": 10.6
+      },
+      {
+        "name": "Insulation",
+        "weight": 0.15,
+        "subscore": 55.0,
+        "contribution": 8.25
+      },
+      {
+        "name": "Heating",
+        "weight": 0.15,
+        "subscore": 65.0,
+        "contribution": 9.75
+      },
+      {
+        "name": "Glazing",
+        "weight": 0.1,
+        "subscore": 30.0,
+        "contribution": 3.0
+      },
+      {
+        "name": "Renewable",
+        "weight": 0.1,
+        "subscore": 0.0,
+        "contribution": 0.0
+      },
+      {
+        "name": "Smart Controls",
+        "weight": 0.05,
+        "subscore": 100.0,
+        "contribution": 5.0
+      }
+    ],
+    "flags": [
+      "single glazing",
+      "no renewable generation"
+    ],
+    "improvement_potential_pct": 48.4,
+    "retrofits": [
+      {
+        "name": "Loft Insulation Top-up",
+        "suitability": "Medium",
+        "reason": "Existing loft insulation is partial; topping up reduces space heat loss by 8%.",
+        "elec_saving_kwh": 0.0,
+        "gas_saving_kwh": 382.4
+      },
+      {
+        "name": "Double Glazing",
+        "suitability": "Medium",
+        "reason": "Existing windows are single glazed; double glazing reduces window heat conduction.",
+        "elec_saving_kwh": 0.0,
+        "gas_saving_kwh": 439.8
+      },
+      {
+        "name": "Air Source Heat Pump",
+        "suitability": "High",
+        "reason": "Replaces modern gas boiler with an efficient heat pump (COP 2.8); eliminates space heating gas while increasing electricity demand.",
+        "elec_saving_kwh": -1272.3,
+        "gas_saving_kwh": 3958.2
+      },
+      {
+        "name": "Solar PV (1.3 kWp)",
+        "suitability": "Medium",
+        "reason": "Roof is suitable for solar with no existing panels; installing 1.3 kWp system generates ~1091 kWh/year with 40% self-consumed.",
+        "elec_saving_kwh": 436.6,
+        "gas_saving_kwh": 0.0
+      }
+    ],
+    "package": {
+      "elec_saving_kwh": -835.7,
+      "gas_saving_kwh": 4780.4,
+      "carbon_saving_kg": 762.1
+    },
+    "value": {
+      "low": 126879.37,
+      "high": 126879.37,
+      "label": "Indicative estimate, not a guarantee"
+    },
+    "warnings": [
+      "All savings and value figures are estimates, not guarantees.",
+      "Value uplift is a single average figure from the source, so low and high are the same; treat it as an indicative estimate"
+    ],
+    "case_type": "normal"
+  },
+  {
+    "property_id": "PROP_10084",
+    "score": 57,
+    "classification": "Moderate",
+    "components": [
+      {
+        "name": "Energy Efficiency",
+        "weight": 0.25,
+        "subscore": 58.0,
+        "contribution": 14.5
+      },
+      {
+        "name": "Energy Intensity",
+        "weight": 0.2,
+        "subscore": 84.49,
+        "contribution": 16.9
+      },
+      {
+        "name": "Insulation",
+        "weight": 0.15,
+        "subscore": 37.5,
+        "contribution": 5.62
+      },
+      {
+        "name": "Heating",
+        "weight": 0.15,
+        "subscore": 65.0,
+        "contribution": 9.75
+      },
+      {
+        "name": "Glazing",
+        "weight": 0.1,
+        "subscore": 70.0,
+        "contribution": 7.0
+      },
+      {
+        "name": "Renewable",
+        "weight": 0.1,
+        "subscore": 0.0,
+        "contribution": 0.0
+      },
+      {
+        "name": "Smart Controls",
+        "weight": 0.05,
+        "subscore": 60.0,
+        "contribution": 3.0
+      }
+    ],
+    "flags": [],
+    "improvement_potential_pct": 51.1,
+    "retrofits": [
+      {
+        "name": "Loft Insulation Top-up",
+        "suitability": "Medium",
+        "reason": "Existing loft insulation is partial; topping up reduces space heat loss by 8%.",
+        "elec_saving_kwh": 0.0,
+        "gas_saving_kwh": 941.5
+      },
+      {
+        "name": "Air Source Heat Pump",
+        "suitability": "Medium",
+        "reason": "Replaces modern gas boiler with an efficient heat pump (COP 2.8); eliminates space heating gas while increasing electricity demand; suitability lowered to Medium because wall insulation is none.",
+        "elec_saving_kwh": -3480.2,
+        "gas_saving_kwh": 10827.3
+      },
+      {
+        "name": "Solar PV (4.0 kWp)",
+        "suitability": "Medium",
+        "reason": "Roof is suitable for solar with no existing panels; installing 4.0 kWp system generates ~3400 kWh/year with 40% self-consumed.",
+        "elec_saving_kwh": 1360.0,
+        "gas_saving_kwh": 0.0
+      }
+    ],
+    "package": {
+      "elec_saving_kwh": -2120.2,
+      "gas_saving_kwh": 11768.8,
+      "carbon_saving_kg": 1867.9
+    },
+    "value": {
+      "low": 495473.56,
+      "high": 495473.56,
+      "label": "Indicative estimate, not a guarantee"
+    },
+    "warnings": [
+      "All savings and value figures are estimates, not guarantees.",
+      "Value uplift is a single average figure from the source, so low and high are the same; treat it as an indicative estimate"
+    ],
+    "case_type": "normal"
+  },
+  {
+    "property_id": "PROP_10114_ZERO_ENERGY",
+    "score": 57,
+    "classification": "Moderate",
+    "components": [
+      {
+        "name": "Energy Efficiency",
+        "weight": 0.25,
+        "subscore": 58.0,
+        "contribution": 14.5
+      },
+      {
+        "name": "Energy Intensity",
+        "weight": 0.2,
+        "subscore": 100.0,
+        "contribution": 20.0
+      },
+      {
+        "name": "Insulation",
+        "weight": 0.15,
+        "subscore": 37.5,
+        "contribution": 5.62
+      },
+      {
+        "name": "Heating",
+        "weight": 0.15,
+        "subscore": 65.0,
+        "contribution": 9.75
+      },
+      {
+        "name": "Glazing",
+        "weight": 0.1,
+        "subscore": 70.0,
+        "contribution": 7.0
+      },
+      {
+        "name": "Renewable",
+        "weight": 0.1,
+        "subscore": 0.0,
+        "contribution": 0.0
+      },
+      {
+        "name": "Smart Controls",
+        "weight": 0.05,
+        "subscore": 0.0,
+        "contribution": 0.0
+      }
+    ],
+    "flags": [],
+    "improvement_potential_pct": null,
+    "retrofits": [
+      {
+        "name": "Loft Insulation Top-up",
+        "suitability": "Low",
+        "reason": "Existing loft insulation is none; topping up reduces space heat loss by 15%.",
+        "elec_saving_kwh": 0.0,
+        "gas_saving_kwh": 0.0
+      },
+      {
+        "name": "Smart Thermostat",
+        "suitability": "Low",
+        "reason": "Home lacks smart controls; installing a smart thermostat optimizes heating schedules and temperature.",
+        "elec_saving_kwh": 0.0,
+        "gas_saving_kwh": 0.0
+      },
+      {
+        "name": "Air Source Heat Pump",
+        "suitability": "Low",
+        "reason": "Replaces modern gas boiler with an efficient heat pump (COP 2.8); eliminates space heating gas while increasing electricity demand.",
+        "elec_saving_kwh": -0.0,
+        "gas_saving_kwh": 0.0
+      },
+      {
+        "name": "Solar PV (2.2 kWp)",
+        "suitability": "Low",
+        "reason": "Roof is suitable for solar with no existing panels; installing 2.2 kWp system generates ~1907 kWh/year with 40% self-consumed.",
+        "elec_saving_kwh": 0.0,
+        "gas_saving_kwh": 0.0
+      }
+    ],
+    "package": {
+      "elec_saving_kwh": 0.0,
+      "gas_saving_kwh": 0.0,
+      "carbon_saving_kg": 0.0
+    },
+    "value": null,
+    "warnings": [
+      "All savings and value figures are estimates, not guarantees.",
+      "Baseline energy consumption is zero; improvement potential unavailable.",
+      "Improvement potential is unavailable; value uplift cannot be estimated."
+    ],
+    "case_type": "zero_or_missing_energy"
+  },
+  {
+    "property_id": "PROP_10021_MISSING_ENERGY",
+    "score": null,
+    "classification": "unavailable",
+    "components": [
+      {
+        "name": "Energy Efficiency",
+        "weight": 0.25,
+        "subscore": 45.0,
+        "contribution": 11.25
+      },
+      {
+        "name": "Energy Intensity",
+        "weight": 0.2,
+        "subscore": null,
+        "contribution": null
+      },
+      {
+        "name": "Insulation",
+        "weight": 0.15,
+        "subscore": 55.0,
+        "contribution": 8.25
+      },
+      {
+        "name": "Heating",
+        "weight": 0.15,
+        "subscore": 40.0,
+        "contribution": 6.0
+      },
+      {
+        "name": "Glazing",
+        "weight": 0.1,
+        "subscore": 30.0,
+        "contribution": 3.0
+      },
+      {
+        "name": "Renewable",
+        "weight": 0.1,
+        "subscore": 0.0,
+        "contribution": 0.0
+      },
+      {
+        "name": "Smart Controls",
+        "weight": 0.05,
+        "subscore": 100.0,
+        "contribution": 5.0
+      }
+    ],
+    "flags": [],
+    "improvement_potential_pct": null,
+    "retrofits": [],
+    "package": {
+      "elec_saving_kwh": 0.0,
+      "gas_saving_kwh": 0.0,
+      "carbon_saving_kg": 0.0
+    },
+    "value": null,
+    "warnings": [
+      "All savings and value figures are estimates, not guarantees.",
+      "Annual energy values or floor area missing; energy intensity unavailable.",
+      "Final score unavailable due to missing component data.",
+      "Not enough energy data to simulate retrofits; annual consumption figures are missing.",
+      "Improvement potential is unavailable; value uplift cannot be estimated."
+    ],
+    "case_type": "zero_or_missing_energy"
+  }
+]
