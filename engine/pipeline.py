@@ -15,6 +15,18 @@ from engine.carbon import carbon_saving_kg
 from engine.retrofits import simulate_retrofits
 from engine.score import score_property
 
+try:
+    from models.value_api import estimate_value_range
+except ImportError:
+    try:
+        import sys
+        _repo_root = str(Path(__file__).resolve().parent.parent)
+        if _repo_root not in sys.path:
+            sys.path.insert(0, _repo_root)
+        from models.value_api import estimate_value_range
+    except ImportError:
+        estimate_value_range = None
+
 # Default file paths
 DEFAULT_UPLIFT_PATH = Path("data/reference/uplift_by_band.csv")
 
@@ -243,35 +255,73 @@ def analyse_property(
     curr_val = _to_float(_get_val(row, "current_value_estimate"))
     current_rating = _get_val(row, "energy_rating")
 
-    if curr_val is None or curr_val <= 0:
-        warnings.append("current_value_estimate is missing or invalid; value uplift cannot be estimated.")
-    elif improvement_potential_pct is None:
+    if improvement_potential_pct is None:
         warnings.append("Improvement potential is unavailable; value uplift cannot be estimated.")
     else:
         bands_jump = estimate_band_improvement(improvement_potential_pct, current_rating)
-        try:
-            uplift_dict = load_uplift_by_band(uplift_path)
-            if bands_jump in uplift_dict:
-                low_pct, high_pct = uplift_dict[bands_jump]
-                low_val = curr_val * (1.0 + low_pct / 100.0)
-                high_val = curr_val * (1.0 + high_pct / 100.0)
-                value_obj = {
-                    "low": round(low_val, 2),
-                    "high": round(high_val, 2),
-                    "label": "Indicative estimate, not a guarantee",
-                }
-                if value_obj["low"] == value_obj["high"]:
-                    warnings.append(
-                        "Value uplift is a single average figure from the source, so low and high are the same; treat it as an indicative estimate"
-                    )
+
+        # Try to use estimate_value_range from models/value_api.py
+        model_val = None
+        func = estimate_value_range
+        if func is None:
+            try:
+                from models.value_api import estimate_value_range as _func
+                func = _func
+            except (ImportError, Exception):
+                func = None
+
+        if func is not None:
+            try:
+                res = func(row, bands_improved=bands_jump)
+                if isinstance(res, tuple) and len(res) == 2:
+                    val_res, model_warnings = res
+                else:
+                    val_res, model_warnings = res, []
+
+                if model_warnings:
+                    for w in model_warnings:
+                        if w not in warnings:
+                            warnings.append(w)
+
+                if val_res is not None and isinstance(val_res, dict) and "low" in val_res and "high" in val_res:
+                    model_val = {
+                        "low": val_res["low"],
+                        "high": val_res["high"],
+                        "label": "Indicative estimate, not a guarantee",
+                    }
+            except Exception:
+                model_val = None
+
+        if model_val is not None:
+            value_obj = model_val
+        else:
+            warnings.append("Value model unavailable, using uplift only")
+            if curr_val is None or curr_val <= 0:
+                warnings.append("current_value_estimate is missing or invalid; value uplift cannot be estimated.")
             else:
-                value_obj = None
-                warnings.append(
-                    f"Value range unavailable: no uplift figure for {bands_jump} bands in the reference file"
-                )
-        except Exception as e:
-            value_obj = None
-            warnings.append(f"Uplift reference file unavailable: {e}")
+                try:
+                    uplift_dict = load_uplift_by_band(uplift_path)
+                    if bands_jump in uplift_dict:
+                        low_pct, high_pct = uplift_dict[bands_jump]
+                        low_val = curr_val * (1.0 + low_pct / 100.0)
+                        high_val = curr_val * (1.0 + high_pct / 100.0)
+                        value_obj = {
+                            "low": round(low_val, 2),
+                            "high": round(high_val, 2),
+                            "label": "Indicative estimate, not a guarantee",
+                        }
+                        if value_obj["low"] == value_obj["high"]:
+                            warnings.append(
+                                "Value uplift is a single average figure from the source, so low and high are the same; treat it as an indicative estimate"
+                            )
+                    else:
+                        value_obj = None
+                        warnings.append(
+                            f"Value range unavailable: no uplift figure for {bands_jump} bands in the reference file"
+                        )
+                except Exception as e:
+                    value_obj = None
+                    warnings.append(f"Uplift reference file unavailable: {e}")
 
     # Build response conforming exactly to docs/contract.json keys
     return {
