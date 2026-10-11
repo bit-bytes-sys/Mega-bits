@@ -4,4 +4,4 @@ __pycache__/
 outputs/analysis.jsonl
 outputs/ranking.csv
 outputs/
-.env
+.env.example
