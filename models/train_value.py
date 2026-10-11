@@ -185,11 +185,15 @@ current_value_estimate comes from our own generator rules, so a good score shows
     with open(eval_report_path, "r", encoding="utf-8") as f:
         existing = f.read()
 
-    # If section already exists, replace it cleanly; otherwise append
+    # If section already exists, replace only this section cleanly; otherwise append
     marker = "## Value model"
     if marker in existing:
         idx = existing.find(marker)
-        updated = existing[:idx].rstrip() + "\n\n" + value_model_section
+        next_sec = existing.find("\n## ", idx + len(marker))
+        if next_sec != -1:
+            updated = existing[:idx].rstrip() + "\n\n" + value_model_section.rstrip() + "\n\n---\n\n" + existing[next_sec:].lstrip()
+        else:
+            updated = existing[:idx].rstrip() + "\n\n" + value_model_section
     else:
         updated = existing.rstrip() + "\n\n---\n\n" + value_model_section
 
@@ -256,12 +260,24 @@ def train_and_evaluate(
 
     baseline_metrics = calculate_metrics(y_val, baseline_pred_val)
 
+    # Load tuned hyperparameters if available
+    best_params_path = os.path.join(save_dir, "best_params.json")
+    val_params = {}
+    if os.path.exists(best_params_path):
+        try:
+            with open(best_params_path, "r", encoding="utf-8") as f:
+                saved_params = json.load(f)
+                val_params = saved_params.get("value", {})
+                print(f"Loaded tuned hyperparameters from '{best_params_path}': {val_params}")
+        except Exception as e:
+            print(f"Warning: Could not load best_params.json ({e}); using defaults.")
+
     # Initialize model: LightGBM if available, else sklearn RandomForestRegressor
     model_type = "LightGBM"
     try:
         import lightgbm as lgb
-        # ASSUMPTION: Default n_estimators=100, learning_rate=0.1 with random_state=42
-        model = lgb.LGBMRegressor(random_state=RANDOM_SEED, verbosity=-1)
+        # ASSUMPTION: Tuned tree parameters from best_params.json (seed 42)
+        model = lgb.LGBMRegressor(random_state=RANDOM_SEED, verbosity=-1, **val_params)
         fit_params = {}
     except ImportError:
         from sklearn.ensemble import RandomForestRegressor
@@ -271,7 +287,7 @@ def train_and_evaluate(
         for col in CATEGORICAL_COLUMNS:
             X_train[col] = X_train[col].cat.codes
             X_val[col] = X_val[col].cat.codes
-        model = RandomForestRegressor(random_state=RANDOM_SEED)
+        model = RandomForestRegressor(random_state=RANDOM_SEED, **val_params)
         fit_params = {}
 
     # Train model on train split only

@@ -1,0 +1,14 @@
+{
+  "electricity": {
+    "num_leaves": 63,
+    "n_estimators": 200
+  },
+  "gas": {
+    "num_leaves": 63,
+    "n_estimators": 200
+  },
+  "value": {
+    "num_leaves": 63,
+    "n_estimators": 200
+  }
+}

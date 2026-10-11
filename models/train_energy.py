@@ -154,13 +154,29 @@ def train_and_evaluate(
     baseline_metrics_elec = calculate_metrics(y_val_elec, baseline_pred_val_elec)
     baseline_metrics_gas = calculate_metrics(y_val_gas, baseline_pred_val_gas)
 
+    # Load tuned hyperparameters if available
+    best_params_path = os.path.join(save_dir, "best_params.json")
+    elec_params = {}
+    gas_params = {}
+    if os.path.exists(best_params_path):
+        try:
+            with open(best_params_path, "r", encoding="utf-8") as f:
+                saved_params = json.load(f)
+                elec_params = saved_params.get("electricity", {})
+                gas_params = saved_params.get("gas", {})
+                print(f"Loaded tuned hyperparameters from '{best_params_path}':")
+                print(f" - Electricity: {elec_params}")
+                print(f" - Gas:         {gas_params}")
+        except Exception as e:
+            print(f"Warning: Could not load best_params.json ({e}); using defaults.")
+
     # Initialize model: LightGBM if available, else sklearn RandomForestRegressor
     model_type = "LightGBM"
     try:
         import lightgbm as lgb
-        # ASSUMPTION: Default n_estimators=100, learning_rate=0.1 with random_state=42
-        model_elec = lgb.LGBMRegressor(random_state=RANDOM_SEED, verbosity=-1)
-        model_gas = lgb.LGBMRegressor(random_state=RANDOM_SEED, verbosity=-1)
+        # ASSUMPTION: Tuned tree parameters from best_params.json (seed 42)
+        model_elec = lgb.LGBMRegressor(random_state=RANDOM_SEED, verbosity=-1, **elec_params)
+        model_gas = lgb.LGBMRegressor(random_state=RANDOM_SEED, verbosity=-1, **gas_params)
         fit_params = {}
     except ImportError:
         from sklearn.ensemble import RandomForestRegressor
@@ -170,8 +186,8 @@ def train_and_evaluate(
         for col in CATEGORICAL_COLUMNS:
             X_train[col] = X_train[col].cat.codes
             X_val[col] = X_val[col].cat.codes
-        model_elec = RandomForestRegressor(random_state=RANDOM_SEED)
-        model_gas = RandomForestRegressor(random_state=RANDOM_SEED)
+        model_elec = RandomForestRegressor(random_state=RANDOM_SEED, **elec_params)
+        model_gas = RandomForestRegressor(random_state=RANDOM_SEED, **gas_params)
         fit_params = {}
 
     # Train electricity model on train split only

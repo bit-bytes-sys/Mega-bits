@@ -59,12 +59,12 @@ The table below compares the validation split performance of the baseline median
 
 | Target | Metric | Baseline (Train Median) | Model (LightGBM) |
 | :--- | :--- | :--- | :--- |
-| **Electricity (kWh/yr)** | MAE | 653.27 | **102.56** |
-| **Electricity (kWh/yr)** | RMSE | 1,085.01 | **156.43** |
-| **Electricity (kWh/yr)** | R² | 0.1132 | **0.9816** |
-| **Gas (kWh/yr)** | MAE | 3,722.73 | **659.98** |
-| **Gas (kWh/yr)** | RMSE | 5,033.16 | **874.18** |
-| **Gas (kWh/yr)** | R² | 0.2151 | **0.9763** |
+| **Electricity (kWh/yr)** | MAE | 653.27 | **97.32** |
+| **Electricity (kWh/yr)** | RMSE | 1,085.01 | **142.91** |
+| **Electricity (kWh/yr)** | R² | 0.1132 | **0.9846** |
+| **Gas (kWh/yr)** | MAE | 3,722.73 | **659.89** |
+| **Gas (kWh/yr)** | RMSE | 5,033.16 | **883.53** |
+| **Gas (kWh/yr)** | R² | 0.2151 | **0.9758** |
 
 *Note: Baseline and Model evaluated exclusively on the validation split (N = 228).*
 
@@ -117,10 +117,10 @@ Validation split evaluation (N = 230, baseline vs model):
 
 | Target | Metric | Baseline (Train Region × Type Median) | Model (LightGBM) |
 | :--- | :--- | :--- | :--- |
-| **Current Value (£)** | MAE | £54,390.90 | **£13,724.18** |
-| **Current Value (£)** | RMSE | £85,291.42 | **£19,340.44** |
-| **Current Value (£)** | R² | 0.8575 | **0.9927** |
-| **Current Value (£)** | Median Absolute Percentage Error | 14.16% (0.1416) | **3.68% (0.0368)** |
+| **Current Value (£)** | MAE | £54,390.90 | **£12,885.77** |
+| **Current Value (£)** | RMSE | £85,291.42 | **£18,924.92** |
+| **Current Value (£)** | R² | 0.8575 | **0.9930** |
+| **Current Value (£)** | Median Absolute Percentage Error | 14.16% (0.1416) | **3.26% (0.0326)** |
 
 *Note: All metrics computed exclusively on the validation split.*
 
@@ -129,3 +129,24 @@ Validation split evaluation (N = 230, baseline vs model):
 current_value_estimate comes from our own generator rules, so a good score shows the model learned our rules, not real market accuracy.
 - All valuations, property price estimates, and savings figures are estimates, not guarantees.
 - In actual residential markets, valuations are influenced by specific location micro-factors, school catchment areas, internal condition, and macro-economic factors that are unobserved in synthetic rule sets.
+
+---
+
+## Light tuning
+
+We compared exactly 3 hyperparameter settings per target (LightGBM) to balance model capacity and generalization.
+The settings were chosen on validation only (trained strictly on the train split, scored on the held-out validation split by MAE; the test split remained completely untouched).
+
+| Target | Setting | Hyperparameters | Validation MAE | Validation RMSE | Validation R² | Selection |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Electricity (kWh/yr)** | Setting 1 | `num_leaves=15, n_estimators=50` | 107.69 | 171.71 | 0.9778 |  |
+| **Electricity (kWh/yr)** | Setting 2 | `num_leaves=31, n_estimators=100` | 102.56 | 156.43 | 0.9816 |  |
+| **Electricity (kWh/yr)** | Setting 3 | `num_leaves=63, n_estimators=200` | 97.32 | 142.91 | 0.9846 | **Best** |
+| **Gas (kWh/yr)** | Setting 1 | `num_leaves=15, n_estimators=50` | 702.61 | 938.04 | 0.9727 |  |
+| **Gas (kWh/yr)** | Setting 2 | `num_leaves=31, n_estimators=100` | 659.98 | 874.18 | 0.9763 |  |
+| **Gas (kWh/yr)** | Setting 3 | `num_leaves=63, n_estimators=200` | 659.89 | 883.53 | 0.9758 | **Best** |
+| **Current Value (£)** | Setting 1 | `num_leaves=15, n_estimators=50` | £15,271.96 | £22,386.50 | 0.9902 |  |
+| **Current Value (£)** | Setting 2 | `num_leaves=31, n_estimators=100` | £13,724.18 | £19,340.44 | 0.9927 |  |
+| **Current Value (£)** | Setting 3 | `num_leaves=63, n_estimators=200` | £12,885.77 | £18,924.92 | 0.9930 | **Best** |
+
+The best setting per target was saved to `models/saved/best_params.json` and used to retrain the final production models.

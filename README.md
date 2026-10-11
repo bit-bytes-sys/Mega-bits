@@ -24,13 +24,19 @@ python data/make_monthly.py
 # 3. Create customer-partitioned train / validation / test splits
 python models/split.py
 
-# 4. Train LightGBM energy models and evaluate against the baseline
+# 4. Hyperparameter tuning on validation split (compares 3 settings per target)
+python models/tune.py
+
+# 5. Train LightGBM energy models with tuned parameters
 python models/train_energy.py
 
-# 5. Train LightGBM property value model and evaluate against the baseline
+# 6. Train LightGBM property value model with tuned parameters
 python models/train_value.py
 
-# 6. Run the test suite
+# 7. Update empirical uncertainty range bounds
+python models/value_range.py
+
+# 8. Run the test suite
 python -m unittest discover tests
 ```
 
@@ -38,20 +44,28 @@ python -m unittest discover tests
 
 ## Model Training & Evaluation
 
-To train the LightGBM models for annualized energy consumption and current property valuation and evaluate against the baseline median predictors:
+To tune hyperparameters, train the LightGBM models for annualized energy consumption and current property valuation, and evaluate against the baseline median predictors:
 
 ```bash
+# Hyperparameter tuning (validation split only)
+python models/tune.py
+
 # Energy consumption models (electricity and natural gas)
 python models/train_energy.py
 
 # Property value model
 python models/train_value.py
+
+# Update empirical value range bounds (p10, p90)
+python models/value_range.py
 ```
 
-Trained models are saved to `models/saved/`:
+Trained models and tuning artifacts are saved to `models/saved/`:
+- `models/saved/best_params.json`
 - `models/saved/electricity_model.joblib`
 - `models/saved/gas_model.joblib`
 - `models/saved/value_model.joblib`
+- `models/saved/value_range.json`
 - `models/saved/model_metadata.json`
 - `models/saved/value_model_metadata.json`
 
