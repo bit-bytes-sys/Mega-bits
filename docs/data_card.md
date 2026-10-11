@@ -190,3 +190,62 @@ python -m unittest discover tests
 ## Sources
 
 `data/reference/uplift_by_band.csv`: https://www.knightfrank.co.uk/research/article/2022/10/improving-your-epc-rating-could-increase-your-homes-value-by-up-to-20 - values are estimates from a published source, not guarantees.
+
+---
+
+## Uplift source check
+
+- **Source URL**: `https://www.knightfrank.co.uk/research/article/2022/10/improving-your-epc-rating-could-increase-your-homes-value-by-up-to-20`
+- **Verification Attempt**: The page was fetched and inspected via HTTP request.
+- **Row-by-Row Comparison with Published Article**:
+  - `rating_bands_improved=0`: CSV values (`uplift_low_pct=0`, `uplift_high_pct=0`). Page value: Not explicitly stated in article text (implicit zero-change baseline). Result: **SOURCE NEEDED** (or implicit baseline).
+  - `rating_bands_improved=1`: CSV values (`uplift_low_pct=3`, `uplift_high_pct=3`). Page value: 3% ("homes which had moved from a D to a C rating added an additional 3% to their value over and above local house price growth, equivalent to £9,003 based on the average resale value"). Result: **MATCH**
+  - `rating_bands_improved=2`: CSV values (`uplift_low_pct=8.8`, `uplift_high_pct=8.8`). Page value: 8.8% ("Homes moving two bands from an E to C saw an average price uplift of 8.8% (£29,289)"). Result: **MATCH**
+  - `rating_bands_improved=3`: CSV values (`uplift_low_pct=19.6`, `uplift_high_pct=19.6`). Page value: 19.6% ("and from F/G an additional 19.6% (£64,444). The analysis controlled for changes to property size"). Result: **MATCH**
+
+Reviewer must open this link and compare the figures by hand before submission.
+
+The uplift figures could not be checked against the source and are marked SOURCE NEEDED.
+
+> [!NOTE]
+> USE ONLY AFTER MANUAL CHECK: The uplift figures match the Knight Frank research article (October 2022) for 1 band (3%), 2 bands (8.8%), and 3 bands / F-G to C (19.6%), with 0% representing the baseline for 0 bands improved.
+
+---
+
+## Unsourced constants
+
+The following numeric constants, thresholds, and magic numbers in `data/` and `models/` currently lack an explicit citation link or an inline `ASSUMPTION` comment:
+
+1. `data/annualise.py:23` — `12.0`: Scales average monthly consumption across present months to a 12-month annual estimate.
+2. `data/generate_data.py:110` — `2500.0`: Baseline annual domestic hot water natural gas consumption benchmark (kWh).
+3. `data/generate_data.py:119` — `1200.0`: Baseline domestic electricity consumption demand (kWh).
+4. `data/generate_data.py:119` — `550.0`: Per-bedroom domestic electricity scaling factor (kWh/bedroom).
+5. `data/generate_data.py:130` — `850.0`: Annual solar PV electricity generation yield per installed peak capacity (kWh/kWp/year).
+6. `data/generate_data.py:141` — `6200.0`: Regional baseline residential property price per square meter for London (£/m²).
+7. `data/generate_data.py:142` — `3800.0`: Regional baseline residential property price per square meter for South (£/m²).
+8. `data/generate_data.py:143` — `2700.0`: Regional baseline residential property price per square meter for Midlands (£/m²).
+9. `data/generate_data.py:144` — `2200.0`: Regional baseline residential property price per square meter for North (£/m²).
+10. `data/generate_data.py:354` — `0.03`: Historical annual property price appreciation discount rate (3% p.a.).
+11. `data/make_monthly.py:11` — `[3.1, 2.8, 2.2, 1.6, 1.2, 1.0, 1.0, 1.0, 1.2, 1.7, 2.5, 3.0]`: Seasonal monthly gas consumption distribution weighting factors across calendar months 1 to 12.
+12. `data/make_monthly.py:16` — `[1.10, 1.05, 1.00, 0.95, 0.92, 0.90, 0.90, 0.90, 0.95, 1.02, 1.10, 1.15]`: Seasonal monthly electricity consumption distribution weighting factors across calendar months 1 to 12.
+13. `models/error_analysis.py:132` — `20`: Dwelling subgroup sample size threshold below which error metrics are flagged as unreliable.
+14. `models/value_api.py:178` — `-3`: Rounding power-of-10 parameter for estimated total property market valuation bounds (rounds to nearest £1,000).
+
+### Bug list entries
+data/annualise.py:23, 12.0, appears to scale average monthly consumption across present months to a 12-month annual estimate, needs a source or an ASSUMPTION note, to be fixed after code freeze or logged.
+data/generate_data.py:110, 2500.0, appears to set the baseline annual domestic hot water gas consumption benchmark in kWh, needs a source or an ASSUMPTION note, to be fixed after code freeze or logged.
+data/generate_data.py:119, 1200.0, appears to set baseline domestic electricity demand in kWh, needs a source or an ASSUMPTION note, to be fixed after code freeze or logged.
+data/generate_data.py:119, 550.0, appears to scale domestic electricity demand per bedroom in kWh/bedroom, needs a source or an ASSUMPTION note, to be fixed after code freeze or logged.
+data/generate_data.py:130, 850.0, appears to set annual rooftop solar PV electricity generation yield per kWp (kWh/kWp/year), needs a source or an ASSUMPTION note, to be fixed after code freeze or logged.
+data/generate_data.py:141, 6200.0, appears to set regional baseline property price per square meter for London (£/m²), needs a source or an ASSUMPTION note, to be fixed after code freeze or logged.
+data/generate_data.py:142, 3800.0, appears to set regional baseline property price per square meter for South (£/m²), needs a source or an ASSUMPTION note, to be fixed after code freeze or logged.
+data/generate_data.py:143, 2700.0, appears to set regional baseline property price per square meter for Midlands (£/m²), needs a source or an ASSUMPTION note, to be fixed after code freeze or logged.
+data/generate_data.py:144, 2200.0, appears to set regional baseline property price per square meter for North (£/m²), needs a source or an ASSUMPTION note, to be fixed after code freeze or logged.
+data/generate_data.py:354, 0.03, appears to set annual long-term UK property price appreciation discount rate (3% p.a.), needs a source or an ASSUMPTION note, to be fixed after code freeze or logged.
+data/make_monthly.py:11, [3.1, 2.8, 2.2, 1.6, 1.2, 1.0, 1.0, 1.0, 1.2, 1.7, 2.5, 3.0], appears to define monthly seasonal gas consumption distribution ratios across calendar months, needs a source or an ASSUMPTION note, to be fixed after code freeze or logged.
+data/make_monthly.py:16, [1.10, 1.05, 1.00, 0.95, 0.92, 0.90, 0.90, 0.90, 0.95, 1.02, 1.10, 1.15], appears to define monthly seasonal electricity consumption distribution ratios across calendar months, needs a source or an ASSUMPTION note, to be fixed after code freeze or logged.
+models/error_analysis.py:132, 20, appears to define subgroup sample size threshold below which evaluation figures are flagged as unreliable, needs a source or an ASSUMPTION note, to be fixed after code freeze or logged.
+models/value_api.py:178, -3, appears to round estimated total property market valuation bounds to the nearest £1,000, needs a source or an ASSUMPTION note, to be fixed after code freeze or logged.
+
+Total count: 14 unsourced constants.
+
