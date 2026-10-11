@@ -150,3 +150,25 @@ The settings were chosen on validation only (trained strictly on the train split
 | **Current Value (£)** | Setting 3 | `num_leaves=63, n_estimators=200` | £12,885.77 | £18,924.92 | 0.9930 | **Best** |
 
 The best setting per target was saved to `models/saved/best_params.json` and used to retrain the final production models.
+
+---
+
+## Final test results
+
+The saved models were evaluated exactly once on the completely held-out TEST split (energy N = 224, value N = 228).
+The baseline uses the training-set medians computed during training (not recomputed on test).
+Validation metrics are shown alongside to assess generalization consistency.
+
+| Target | Metric | Test Baseline | Test Model | Val Baseline | Val Model | Test Size (N) |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Electricity (kWh/yr)** | MAE | 754.01 | **113.28** | 653.27 | 97.32 | 224 |
+| **Electricity (kWh/yr)** | RMSE | 1288.35 | **166.61** | 1085.01 | 142.91 | 224 |
+| **Electricity (kWh/yr)** | R2 | 0.1160 | **0.9852** | 0.1132 | 0.9846 | 224 |
+| **Gas (kWh/yr)** | MAE | 4015.78 | **687.98** | 3722.73 | 659.89 | 224 |
+| **Gas (kWh/yr)** | RMSE | 5353.20 | **933.61** | 5033.16 | 883.53 | 224 |
+| **Gas (kWh/yr)** | R2 | 0.2122 | **0.9760** | 0.2151 | 0.9758 | 224 |
+| **Current Value (£)** | MAE | £70,270.54 | **£16,619.77** | £54,390.90 | £12,885.77 | 228 |
+| **Current Value (£)** | RMSE | £103,219.57 | **£24,425.23** | £85,291.42 | £18,924.92 | 228 |
+| **Current Value (£)** | R2 | 0.8734 | **0.9929** | 0.8575 | 0.9930 | 228 |
+
+*Note: Models were strictly evaluated in inference mode without retraining or parameter adjustment. All valuation and savings figures remain indicative estimates, not guarantees.*
