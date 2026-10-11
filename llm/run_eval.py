@@ -24,12 +24,16 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+import llm.explain as explain_module
 from llm.check_numbers import check_numbers
 from llm.eval_cases import generate_eval_cases
 from llm.explain import explain, template_explanation
 
 CASES_FILE = Path("llm/eval_cases.json")
 REPORT_FILE = Path("docs/ai_eval.md")
+
+# Default evaluation model to gemini-3.8-flash per requirement
+DEFAULT_EVAL_MODEL = "gemini-3.8-flash"
 
 # Retrofit keywords mapping for extra retrofit detection
 RETROFIT_KEYWORDS = {
@@ -150,6 +154,11 @@ def run_evaluation() -> Dict[str, Any]:
     """Execute evaluation across all 20 cases and return structured results."""
     cases = load_or_generate_cases()
     api_key = os.environ.get("LLM_API_KEY")
+    eval_model = os.environ.get("EVAL_MODEL", DEFAULT_EVAL_MODEL)
+
+    # Set model in explain module and clear cache for clean evaluation
+    explain_module.MODEL_NAME = eval_model
+    explain_module._EXPLANATION_CACHE.clear()
 
     if not api_key:
         print("=" * 80)
@@ -158,7 +167,8 @@ def run_evaluation() -> Dict[str, Any]:
         print("=" * 80)
     else:
         print("=" * 80)
-        print("[INFO] LLM_API_KEY detected. Running evaluation against Gemini API with rate limits.")
+        print(f"[INFO] LLM_API_KEY detected. Running evaluation using model: {eval_model}")
+        print("Quota management active: 5s inter-call delay, payload pruning, and 1 backoff retry.")
         print("=" * 80)
 
     results: List[Dict[str, Any]] = []
@@ -166,28 +176,36 @@ def run_evaluation() -> Dict[str, Any]:
     for idx, case in enumerate(cases, start=1):
         case_type = case.get("case_type", "unknown")
         prop_id = case.get("property_id", f"CASE_{idx}")
+        cache_key = explain_module._get_cache_key(case)
 
         # Obtain explanation text and record source
         if not api_key:
             text = template_explanation(case)
             source = "Fallback"
+            print(f"[{idx:02d}/20] {prop_id} ({case_type}) -> Fallback (API key not set)")
         else:
-            # Respect Gemini free tier rate limit: wait 4 seconds between API calls
+            # Spend quota carefully: 5s pause between API calls to avoid rate limits
             if idx > 1:
-                time.sleep(4)
+                time.sleep(5)
 
             # Call explain with 1 retry on temporary error
             try:
                 explanation = explain(case)
                 if getattr(explanation, "is_fallback", False):
-                    # Retry once after delay
-                    time.sleep(4)
+                    err_note = getattr(explanation, "error", "")
+                    print(f"[{idx:02d}/20] {prop_id}: Initial call fallback ({err_note}). Backing off 10s for retry...")
+                    time.sleep(10)
+                    explain_module._EXPLANATION_CACHE.pop(cache_key, None)
                     explanation = explain(case)
 
                 text = str(explanation)
                 source = "Fallback" if getattr(explanation, "is_fallback", False) else "AI"
+                status_detail = f"Fallback ({getattr(explanation, 'error', 'Error')})" if source == "Fallback" else f"AI ({eval_model})"
+                print(f"[{idx:02d}/20] {prop_id} ({case_type}) -> {status_detail}")
             except Exception as e:
-                time.sleep(4)
+                print(f"[{idx:02d}/20] {prop_id}: Exception {e}. Backing off 10s for retry...")
+                time.sleep(10)
+                explain_module._EXPLANATION_CACHE.pop(cache_key, None)
                 try:
                     explanation = explain(case)
                     text = str(explanation)
@@ -195,6 +213,7 @@ def run_evaluation() -> Dict[str, Any]:
                 except Exception:
                     text = template_explanation(case)
                     source = "Fallback"
+                print(f"[{idx:02d}/20] {prop_id} ({case_type}) -> {source}")
 
         # Check 1: Unsupported numbers
         unsupported = check_numbers(text, case)
@@ -227,13 +246,14 @@ def run_evaluation() -> Dict[str, Any]:
         }
         results.append(res_entry)
 
-    return {"results": results, "api_key_set": bool(api_key)}
+    return {"results": results, "api_key_set": bool(api_key), "eval_model": eval_model}
 
 
 def generate_markdown_report(eval_data: Dict[str, Any]) -> str:
     """Generate Markdown evaluation report conforming to specifications."""
     results = eval_data["results"]
     api_key_set = eval_data["api_key_set"]
+    eval_model = eval_data.get("eval_model", DEFAULT_EVAL_MODEL)
 
     total_cases = len(results)
     ai_count = sum(1 for r in results if r["source"] == "AI")
@@ -253,7 +273,7 @@ def generate_markdown_report(eval_data: Dict[str, Any]) -> str:
     lines = []
     lines.append("# LLM Explanation Evaluation Report")
     lines.append("")
-    lines.append(f"Evaluated **{total_cases} test cases** spanning normal homes, missing data, heat pump installations, unsuitable roofs, zero/missing baseline energy, and high efficiency bands.")
+    lines.append(f"Evaluated **{total_cases} test cases** using model **`{eval_model}`** spanning normal homes, missing data, heat pump installations, unsuitable roofs, zero/missing baseline energy, and high efficiency bands.")
     lines.append("")
     if not api_key_set:
         lines.append("> [!NOTE]")
