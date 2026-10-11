@@ -83,7 +83,7 @@ Property value uplift percentages by EPC band improvement.
 - **Source**: One source (Knight Frank, October 2022).
 - **Single Average Figures**: Single average figures so low equals high.
 - **Market**: UK homes, based on the source's analysis of about 30,000 dwellings' EPC certificates before and after improvement.
-- **Price Growth**: Uplift is on top of local price growth.
+- Price growth: the source states the 3% figure for D to C as over and above local house price growth. It describes the 8.8% and 19.6% figures as an average uplift and an additional uplift.
 - **Approximation**: The 3-band row uses the F or G to C figure (19.6%) as an approximation.
 
 ---
@@ -203,12 +203,7 @@ python -m unittest discover tests
   - `rating_bands_improved=2`: CSV values (`uplift_low_pct=8.8`, `uplift_high_pct=8.8`). Page value: 8.8% ("Homes moving two bands from an E to C saw an average price uplift of 8.8% (£29,289)"). Result: **MATCH**
   - `rating_bands_improved=3`: CSV values (`uplift_low_pct=19.6`, `uplift_high_pct=19.6`). Page value: 19.6% ("and from F/G an additional 19.6% (£64,444). The analysis controlled for changes to property size"). Result: **MATCH**
 
-Reviewer must open this link and compare the figures by hand before submission.
-
-The uplift figures could not be checked against the source and are marked SOURCE NEEDED.
-
-> [!NOTE]
-> USE ONLY AFTER MANUAL CHECK: The uplift figures match the Knight Frank research article (October 2022) for 1 band (3%), 2 bands (8.8%), and 3 bands / F-G to C (19.6%), with 0% representing the baseline for 0 bands improved.
+Checked against the published article (27 October 2022): 1 band 3%, 2 bands 8.8%, F or G to C 19.6%. The 3-band row uses the F or G to C figure as an approximation. The 0-band row is a no-change baseline that the article does not state.
 
 ---
 
